@@ -1,5 +1,7 @@
 # dsh-skill-picker
 
+仓库：https://github.com/KDByyh/dsh-skill-picker
+
 `dsh-skill-picker` 是 DeepSeek Harness 的技能目录插件。它保留当前会话可见的全部技能名称，只调整哪些技能描述进入目录。取消勾选不会禁用技能：仍可输入 `/准确的技能名`，或让模型用 `skill` 工具显式加载。
 
 ## 三种档位
@@ -86,3 +88,7 @@ $node = 'C:\Users\20475\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\
 `smoke.mjs` 需要能解析 `@deepseek-ai/schemastery`。开发区用 junction 指向本机 profile 里的同名包即可，不要把 `node_modules` 提交进仓库。`pack-check.mjs` 按 `files` 清单打包、解压，再从解压后的目录逐个 import 入口。
 
 真实页面里的 chip 显示、搜索、键盘操作和保存反馈仍需在安装后验证；逻辑测试通过不等于页面验证通过。
+
+## 许可证
+
+MIT，见 [LICENSE](LICENSE)。

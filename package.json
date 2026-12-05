@@ -3,6 +3,21 @@
   "version": "0.2.0",
   "private": true,
   "description": "Ration the DSH session skill catalog: keep every skill name, spend descriptions only where they help routing.",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "cordis",
+    "plugin",
+    "skills"
+  ],
+  "homepage": "https://github.com/KDByyh/dsh-skill-picker#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KDByyh/dsh-skill-picker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/KDByyh/dsh-skill-picker/issues"
+  },
   "type": "module",
   "main": "index.mjs",
   "exports": {
@@ -23,6 +38,7 @@
     "client.js",
     "cordis.patch.yml",
     "README.md",
+    "LICENSE",
     "locale/*.json",
     "icon.svg"
   ],
@@ -35,6 +51,7 @@
   },
   "scripts": {
     "test": "node test.mjs && node route-test.mjs && node client-test.mjs && node smoke.mjs && node measure.mjs && node scripts/build-client.mjs --check",
+    "test:ci": "node test.mjs && node route-test.mjs && node client-test.mjs && node scripts/build-client.mjs --check",
     "build:client": "node scripts/build-client.mjs",
     "check:client": "node scripts/build-client.mjs --check",
     "pack:check": "node scripts/pack-check.mjs"

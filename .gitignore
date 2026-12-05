@@ -3,3 +3,6 @@ dist/
 *.tgz
 *.out.txt
 .npm/
+.DS_Store
+Thumbs.db
+*.log
