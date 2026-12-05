@@ -2,8 +2,8 @@
 
 ## 0.5.1
 
-- Complete the display dictionary: every entry now carries a faithful `descriptionZh`, so no installed skill falls back to its English description in the details region. Covers the 12 entries that only had a summary plus 11 newly documented skills (`memory-config`, `memory-recall`, `memory-to-skill`, `univer`, `univer-sheet`, `univer-doc`, `univer-slide`, `univer-base`, `univer-board`, `univer-cross-unit-formula`, `univer-embed`), for 28 entries in total.
-- Keep the five translations 0.5.0 already shipped verbatim; only add what was missing.
+- Add `descriptionZh` to every dictionary entry: the 17 existing ones plus 11 new names (`memory-config`, `memory-recall`, `memory-to-skill`, `univer`, `univer-sheet`, `univer-doc`, `univer-slide`, `univer-base`, `univer-board`, `univer-cross-unit-formula`, `univer-embed`), 28 entries total. The five translations 0.5.0 shipped are unchanged.
+- Scope note: the dictionary covers 28 skills, not the whole installed roster; anything outside it still falls back to its original description. Only five entries are line-by-line translations of the source description — the rest are shorter Chinese descriptions, so details such as trigger lists, mode names or cleanup steps may not appear.
 
 ## 0.5.0
 

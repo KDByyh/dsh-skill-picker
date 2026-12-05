@@ -1,4 +1,4 @@
-# 接手：dsh-skill-picker（0.5.0，MVP 已实现）
+# 接手：dsh-skill-picker（0.5.1，MVP 已实现）
 
 写给下一个对话。这份文件假设你没有本次对话的历史，只按文件执行。
 
@@ -16,11 +16,12 @@
 
 ## 1. 一句话状态
 
-- 仓库 `E:\dsh-skill-picker`，分支 `main`，工作树干净，已推送 `origin/main`，版本 `0.5.0`（HEAD 见 `git log`）。
-- profile 以 `"dsh-skill-picker": "link:E:/dsh-skill-picker"` 挂载，`node_modules\dsh-skill-picker` 是指向仓库的 junction，包内 `version` 已是 `0.5.0`。
+- 仓库 `E:\dsh-skill-picker`，分支 `main`，工作树干净，已推送 `origin/main`，版本 `0.5.1`（HEAD 见 `git log`，当前为 PR #2 的合并提交 `460e03a`）。
+- 0.5.1 来自外部 PR #2（`xuanranq/feat/zh-compact-rows`，提交 `4ac7149`）：只动词库、版本号、README 一行和生成物 `client.js`，没有改代码和测试。改动是把词库从 17 条扩到 28 条、每条都加 `descriptionZh`。
+- profile 以 `"dsh-skill-picker": "link:E:/dsh-skill-picker"` 挂载，`node_modules\dsh-skill-picker` 是指向仓库的 junction，包内 `version` 已是 `0.5.1`。
 - 功能面全部落地：`conversation.input.left` 的「技能」chip 和面板、`GET/PUT /dsh-skill-picker/state`、包装 `ctx.skills.snapshot` 按目录和会话裁描述。
 - 逻辑测试与打包检查全绿（2026-12-05 实跑，逐条 exit 0）。真实页面上的显示、点击、保存反馈**没有由 agent 验证**：本会话没有浏览器控制权。
-- 面板演进：0.3.0 独立样式表（`PANEL_CSS`）加分档控件；0.4.0 中文词库、扩展/底层分组和折叠开关；0.5.0 单项 38px 紧凑行、点开看详情、`descriptionZh` 完整译文。几何和滚动行为都用 headless Chrome 量过，同样不等于线上验证。
+- 面板演进：0.3.0 独立样式表（`PANEL_CSS`）加分档控件；0.4.0 中文词库、扩展/底层分组和折叠开关；0.5.0 单项 38px 紧凑行、点开看详情、`descriptionZh` 完整译文；0.5.1 把词库扩到 28 条、每条都有 `descriptionZh`。几何和滚动行为都用 headless Chrome 量过，同样不等于线上验证。
 
 ---
 
@@ -74,7 +75,7 @@
 | `cwd.mjs` | `canonicalCwd()`。UI 和 Host 共用这一个规范化函数，别再各写一份 |
 | `client-entry.mjs` | 浏览器侧源文件：chip、面板、`PANEL_CSS`、`panelAnchor()`、`findSkillGroups()`、`skillDetails()`、单项组件 `SkillItem` |
 | `client.js` | **生成物**，由 `scripts/build-client.mjs` 从 `client-entry.mjs` 产出，不要手改 |
-| `skills-zh.json` | 展示词库（中文短名、摘要、完整译文 `descriptionZh`、别名、`group`）。构建输入，被嵌进 `client.js`；不参与裁剪，也不进状态文件 |
+| `skills-zh.json` | 展示词库，28 条，每条都有 `descriptionZh`（中文短名、摘要、译文、别名、`group`）。构建输入，被嵌进 `client.js`；不参与裁剪，也不进状态文件 |
 | `scripts/pack-check.mjs` | 按 `files` 打包、解压、逐个 import 入口 |
 | `test.mjs` / `route-test.mjs` / `client-test.mjs` / `smoke.mjs` | 17 / 24 / 12 / 13 项断言；`smoke.mjs` 需要能解析 `@deepseek-ai/schemastery` |
 | `measure.mjs` | 量目录字符数，不依赖 DSH |
@@ -115,6 +116,8 @@
 - **单项是并列控制区，不是整行可勾选**（0.5.0）：左边 `label` 只包复选框，右边原生 `button` 负责展开，详情用 `0fr → 1fr` 的 grid 折叠，收起时 `inert`。整行高度用 `min-height: 38px`（触屏 44px）撑开，不给整行绑第二个展开事件；0.4.0 那种把整行包进 label 的 86px 双语行已经删掉，`.sp-row/.sp-bilingual/.sp-summary` 这些类不要再加回来。
 - **密度靠布局挤出来，不靠缩小热区**：档位和搜索并排（`.sp-toolbar`，容器窄了自动折行），首次构建提示并进档位说明那行，底层技能数量写进开关标签。584px 面板因此从 2 行可见变成约 7.6 行（2026-12-05 headless 实量）。
 - **`descriptionZh` 是完整译文，`summaryZh` 是短摘要**：详情优先显示译文；缺译文时显示「中文摘要：…」加原描述；两者都空显示「暂无技能说明」。构建脚本会校验 `descriptionZh` 非空字符串，但词库只是显示层，不写进状态文件，也不影响目录。
+- **0.5.1 的译文分两类，可信度不一样**：`office`、`ppt-master`、`dsh-doc`、`mmz-workflow-orchestrator`、`diagnose-windows-sandbox-acl` 是按 SKILL.md 原文逐句翻的；其余 23 条（包括原本只有摘要的中文原文技能）是按用途改写的说明，会丢原描述里的细节——例如 `mma-contest-orchestrator` 的 baseline、replay、AUTO/COLLAB/LOCK 和 fork 协作，`mma-story` 的 Dashboard 与触发词，`grill-me` 的「仅点名触发」，`video-notes` 的 yt-dlp 与清音视频。译文优先显示，这些信息就从详情里消失了。改词库必须以磁盘上的 SKILL.md 原文为准，不要把摘要包装成译文。
+- **11 条词库条目在本机找不到对应技能**：`memory-config`、`memory-recall`、`memory-to-skill`、`univer` 和 7 个 `univer-*` 在 `~/.dsh/skills` 和 DSH 安装目录里都没有，原文无从核对，内容只能算按名字推测。不存在的名字永远不命中，不影响裁剪；但别据此说「词库已覆盖全部技能」。
 - **`save` 的依赖收窄到 `hasState` 布尔**：`save` 只读 `state === null`，收紧后引用在重载之间稳定，`memo` 过的行才不会被整体重渲染。别改回 `[..., state, ...]`，也别写忽略函数变化的自定义比较器。
 - **`private: true`** 挡着 npm 发布，是有意的。要发布再单独决定，别顺手删。
 - **`engines.dsh` 是 `>=0.2.0-rc.1`**，DSH 版本不满足会挡安装。
@@ -136,6 +139,8 @@
 | 中文展示、分组折叠、`inert`、单滚动区 | 本地 headless 量过几何 + 逻辑测试 | `client-test.mjs`、`.dsh-preview` |
 | 单项 38px 紧凑行、单个展开、收起 `inert`、窄窗折行 | 本地 headless 量过几何 + 逻辑测试 | `client-test.mjs`、`.dsh-preview/panel-{wide,expanded,narrow,min}.dom.html` |
 | `descriptionZh` 优先、摘要加原描述回退、暂无说明 | 逻辑通过 | `client-test.mjs` 的 `skillDetails` 用例 |
+| 词库 28 条、每条都有 `descriptionZh`、构建校验通过 | 通过 | `skills-zh.json`、`build-client --check` |
+| 0.5.1 译文的还原度 | **部分不符**；11 条原文不存在，无法核对 | 见第 5 节，对比 `~/.dsh/skills/*/SKILL.md` 原文 |
 | 打包后入口全部可 import | 通过 | `pack-check.mjs`（15 个文件） |
 | 真实页面：chip 显示、搜索、勾选、键盘、保存反馈、锁定提示 | **未验证** | 无浏览器控制权 |
 | Host 冷启动后首读、并发读写 | **未验证** | — |
@@ -150,7 +155,8 @@
 1. 让用户刷新页面核验。旧样式按 Ctrl+Shift+R，仍是旧的就重启 DSH 再刷新。本机没有 `pnpm run dev:web` 监听，客户端改动不会热更新，只能重建产物后刷新。
 2. 走一遍人工清单（见第 10 节），把结果写回这份文件。不要凭推测把「未验证」改成「通过」。
 3. 确认 CI 首跑是否绿。`smoke.mjs` 和 `pack-check.mjs` 依赖本机 DSH 与 schemastery，所以没进 `test:ci`。
-4. 可选，需要用户点头才做：打 `v0.5.0` tag 和 GitHub Release、补仓库 description/topics、决定要不要去掉 `private` 发布到 npm。
+4. 可选，需要用户点头才做：打 `v0.5.1` tag 和 GitHub Release、补仓库 description/topics、决定要不要去掉 `private` 发布到 npm。
+5. 词库待办：把 0.5.1 改写的 23 条按 `~/.dsh/skills/*/SKILL.md` 原文重翻，或删掉译文回退「摘要 + 原描述」；本机不存在的 11 条先移除或标注。需要用户先定方向。
 
 ---
 
