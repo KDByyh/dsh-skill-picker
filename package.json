@@ -1,0 +1,37 @@
+{
+  "name": "dsh-skill-picker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ration the DSH session skill catalog: keep every skill name, spend descriptions only where they help routing.",
+  "type": "module",
+  "main": "index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.mjs",
+    "wrap.mjs",
+    "shape.mjs",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.0-rc.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": ">=0.1.0"
+  },
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "runtime": "host"
+  },
+  "license": "MIT"
+}

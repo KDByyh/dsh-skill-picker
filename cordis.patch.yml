@@ -1,0 +1,6 @@
+# dsh-skill-picker bundle patch layer.
+#
+# 入口用「锚定在补丁文件旁的相对路径」，避免包名入口被 Loader 按 URL 缓存住旧模块。
+- insert:
+    - id: skill-picker
+      name: ./index.mjs
