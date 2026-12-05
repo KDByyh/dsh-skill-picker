@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import {
   ENTRY_ID,
   LEVELS,
+  PANEL_CSS,
   SLOT,
   TEXT,
   describedCount,
@@ -30,6 +31,13 @@ assert.deepEqual(LEVELS, ['full', 'entry', 'names'])
 assert.equal(SLOT, 'conversation.input.left')
 assert.equal(ENTRY_ID, 'skill-picker')
 ok('static contract constants match the Host')
+
+assert.ok(PANEL_CSS.includes('.dsh-sp'))
+assert.ok(PANEL_CSS.includes('.sp-segments'))
+assert.ok(PANEL_CSS.includes("dsh-sp[data-compact='true']"))
+assert.ok(PANEL_CSS.includes('var(--dsw-alias-bg-overlay)'))
+assert.ok(PANEL_CSS.includes('accent-color'))
+ok('the panel stylesheet is namespaced and uses theme tokens only')
 
 const base = 'http://127.0.0.1:60680/'
 assert.equal(
@@ -73,22 +81,26 @@ ok('the chip counts only selected skills that still have a description')
 // the page, and never taller than the side it takes.
 assert.deepEqual(
   panelAnchor({ left: 100, top: 600, bottom: 626 }, { width: 1000, height: 800 }),
-  { left: 100, width: 360, bottom: 208, maxHeight: 560 },
+  { left: 100, width: 400, bottom: 208, maxHeight: 584 },
 )
 assert.deepEqual(
   panelAnchor({ left: 100, top: 200, bottom: 226 }, { width: 1000, height: 800 }),
-  { left: 100, width: 360, top: 234, maxHeight: 558 },
+  { left: 100, width: 400, top: 234, maxHeight: 558 },
 )
 assert.deepEqual(
   panelAnchor({ left: 100, top: 100, bottom: 120 }, { width: 1000, height: 400 }),
-  { left: 100, width: 360, top: 128, maxHeight: 264 },
+  { left: 100, width: 400, top: 128, maxHeight: 264 },
 )
 assert.deepEqual(
   panelAnchor({ left: 900, top: 600, bottom: 626 }, { width: 1000, height: 800 }),
-  { left: 632, width: 360, bottom: 208, maxHeight: 560 },
+  { left: 592, width: 400, bottom: 208, maxHeight: 584 },
 )
 assert.equal(panelAnchor({ left: 0, top: 600, bottom: 626 }, { width: 200, height: 800 }).width, 240)
 assert.equal(panelAnchor({ left: 0, top: 600, bottom: 626 }, { width: 300, height: 800 }).left, 8)
+// Tall windows stop at the 600px cap, and a short anchor space is used as-is
+// instead of forcing a 120px floor that would overflow the viewport.
+assert.equal(panelAnchor({ left: 100, top: 2000, bottom: 2026 }, { width: 1000, height: 3000 }).maxHeight, 600)
+assert.equal(panelAnchor({ left: 100, top: 100, bottom: 120 }, { width: 1000, height: 160 }).maxHeight, 84)
 ok('popover placement flips below, stays inside the viewport, and caps its height')
 
 assert.equal(estimateChars(skills, 'full', []), (1 + 8 + 3) + (1 + 8) + (1 + 8 + 5))

@@ -1,6 +1,6 @@
 {
   "name": "dsh-skill-picker",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "Ration the DSH session skill catalog: keep every skill name, spend descriptions only where they help routing.",
   "keywords": [
@@ -69,3 +69,4 @@
   },
   "license": "MIT"
 }
+

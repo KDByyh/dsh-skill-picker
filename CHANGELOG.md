@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Rebuild the panel on a namespaced stylesheet (`PANEL_CSS`) mounted with the panel: segmented level control, fixed header and footer, list-only scrolling, and a compact mode for short windows.
+- Remove the inline panel style objects and the literal colour fallbacks; the panel and chip now use only DSH theme tokens.
+- Keep one row per skill with an ellipsised name and a description pill, so long names no longer squeeze the pill out.
+- Keep a failed save's retry affordance when the panel is closed and reopened, and drop a quiet reload that would overwrite an edit made while it was in flight.
+- Widen the panel to 400x600 and use the free space as-is instead of forcing a 120px floor that could push it past the viewport edge.
+
 ## 0.2.1
 
 - Fix the level options: the hint had landed in the radio's 16px grid column and wrapped one character per line. The three levels are now one compact row, with the active level's hint below it.

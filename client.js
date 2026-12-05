@@ -84,6 +84,88 @@ const TEXT = {
 }
 
 /**
+ * Panel styling. The build script neither transpiles JSX nor resolves CSS
+ * imports, so the stylesheet is a module string mounted with the panel itself
+ * and every class is namespaced under `.dsh-sp`.
+ */
+const PANEL_CSS = `
+.dsh-sp {
+  --sp-layer: var(--dsw-alias-bg-layer-1);
+  --sp-raised: var(--dsw-alias-bg-layer-2);
+  --sp-line: var(--dsw-alias-border-l1);
+  --sp-line-strong: var(--dsw-alias-border-l2);
+  --sp-text: var(--dsw-alias-label-primary);
+  --sp-muted: var(--dsw-alias-label-secondary);
+  --sp-brand: var(--dsw-alias-brand-primary);
+  position: fixed;
+  z-index: 80;
+  box-sizing: border-box;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow: hidden;
+  background: var(--dsw-alias-bg-overlay);
+  color: var(--sp-text);
+  border: 1px solid var(--sp-line);
+  border-radius: 16px;
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--dsw-alias-bg-base) 30%, transparent);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.dsh-sp :where(h2, p, ul) { margin: 0; }
+.dsh-sp :where(button, input) { font: inherit; }
+.dsh-sp .sp-head, .dsh-sp .sp-foot, .dsh-sp .sp-controls { flex: none; }
+.dsh-sp .sp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.dsh-sp h2 { font-size: 17px; font-weight: 650; }
+.dsh-sp .sp-hint { color: var(--sp-muted); font-size: 12px; }
+.dsh-sp .sp-body { display: flex; flex-direction: column; flex: 1 1 auto; gap: 10px; min-height: 0; }
+.dsh-sp .sp-controls { display: flex; flex-direction: column; gap: 8px; }
+.dsh-sp .sp-alert {
+  --sp-state: var(--dsw-alias-state-idle-primary);
+  padding: 7px 9px;
+  border-inline-start: 2px solid var(--sp-state);
+  border-radius: 8px;
+  background: var(--sp-layer);
+  background: color-mix(in srgb, var(--sp-state) 10%, transparent);
+  font-size: 12px;
+}
+.dsh-sp .sp-alert[data-tone='warn'] { --sp-state: var(--dsw-alias-state-warn-primary); }
+.dsh-sp .sp-segments { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--sp-line); border-radius: 10px; background: var(--sp-layer); }
+.dsh-sp .sp-segment { position: relative; flex: 1 1 0; min-width: 0; }
+.dsh-sp .sp-segment input { position: absolute; width: 1px; height: 1px; margin: 0; clip-path: inset(50%); }
+.dsh-sp .sp-segment span { display: block; padding: 7px 2px; border-radius: 7px; text-align: center; white-space: nowrap; color: var(--sp-muted); cursor: pointer; }
+.dsh-sp .sp-segment input:checked + span { background: var(--sp-raised); box-shadow: inset 0 0 0 1px var(--sp-line-strong); color: var(--sp-text); font-weight: 600; }
+.dsh-sp .sp-segment input:disabled + span { opacity: .65; cursor: default; }
+.dsh-sp .sp-segment input:focus-visible + span,
+.dsh-sp :is(.sp-action, .sp-check, .sp-list):focus-visible { outline: 2px solid var(--sp-brand); outline-offset: 1px; }
+.dsh-sp .sp-search { box-sizing: border-box; width: 100%; min-height: 36px; padding: 7px 11px; border: 1px solid var(--sp-line); border-radius: 9px; background: var(--sp-layer); color: var(--sp-text); }
+.dsh-sp .sp-search::placeholder { color: var(--sp-muted); }
+.dsh-sp .sp-search:focus { border-color: var(--sp-brand); outline: 2px solid color-mix(in srgb, var(--sp-brand) 25%, transparent); outline-offset: 1px; }
+.dsh-sp .sp-list { flex: 1 1 auto; min-height: 0; padding: 4px; list-style: none; background: var(--sp-layer); border: 1px solid var(--sp-line); border-radius: 11px; }
+.dsh-sp .sp-list,
+.dsh-sp[data-compact='true'] .sp-body { overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: var(--sp-line-strong) transparent; }
+.dsh-sp[data-compact='true'] { gap: 8px; padding: 10px; }
+.dsh-sp[data-compact='true'] .sp-body { padding: 3px; }
+.dsh-sp[data-compact='true'] .sp-list { flex: none; overflow: visible; }
+.dsh-sp .sp-row { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 3px 7px; box-sizing: border-box; border-radius: 7px; }
+.dsh-sp label.sp-row { cursor: pointer; }
+.dsh-sp .sp-row:is(:hover, :focus-within) { background: var(--sp-raised); }
+.dsh-sp .sp-check { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--sp-brand); cursor: inherit; }
+.dsh-sp .sp-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px ui-monospace, monospace; }
+.dsh-sp .sp-pill { flex: none; padding: 2px 7px; border-radius: 999px; background: var(--sp-raised); color: var(--sp-muted); font-size: 11px; white-space: nowrap; }
+.dsh-sp .sp-pill[data-described='true'] { background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent); color: var(--sp-text); }
+.dsh-sp .sp-empty { padding: 10px; }
+.dsh-sp .sp-action { flex: none; min-height: 28px; padding-inline: 8px; border: 0; border-radius: 6px; background: transparent; color: var(--sp-text); cursor: pointer; }
+.dsh-sp .sp-action:hover { background: var(--sp-raised); }
+.dsh-sp .sp-foot { padding-top: 8px; border-top: 1px solid var(--sp-line); font-size: 12px; }
+.dsh-sp .sp-feedback { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dsh-sp .sp-error { color: var(--dsw-alias-state-error-primary); }
+.dsh-sp .sp-stats { text-align: end; color: var(--sp-muted); font-variant-numeric: tabular-nums; }
+`
+
+/**
  * Build the state URL from the page origin plus optional query values.
  * @param base - absolute page URL; `globalThis.document.baseURI` when omitted.
  * @param cwd - working directory of the Session, when the client knows it.
@@ -229,6 +311,8 @@ function createChip(React, runtime = {}) {
     const saveAbortRef = React.useRef(null)
     const confirmedRef = React.useRef(null)
     const preferenceRef = React.useRef({ level: 'entry', described: [] })
+    /** Bumped on every edit so a quiet reload cannot overwrite newer input. */
+    const editRef = React.useRef(0)
     const desiredRef = React.useRef(null)
     const failedRef = React.useRef(null)
     const savingRef = React.useRef(false)
@@ -250,6 +334,7 @@ function createChip(React, runtime = {}) {
       const controller = new AbortController()
       loadAbortRef.current = controller
       const epoch = epochRef.current
+      const editAtStart = editRef.current
       setError(null)
       setErrorKind(null)
       try {
@@ -257,6 +342,9 @@ function createChip(React, runtime = {}) {
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         const next = normalizeState(await response.json())
         if (epoch !== epochRef.current || controller.signal.aborted) return
+        // An edit made while a quiet refresh was in flight must win; dropping
+        // this response keeps the optimistic selection on screen.
+        if (quiet && editAtStart !== editRef.current) return
         confirmedRef.current = next
         preferenceRef.current = next.preference
         setState(next)
@@ -332,6 +420,7 @@ function createChip(React, runtime = {}) {
 
     const save = React.useCallback((next) => {
       if (typeof sessionId !== 'string' || !hasCwd || state === null) return
+      editRef.current += 1
       desiredRef.current = next
       failedRef.current = null
       preferenceRef.current = next
@@ -359,13 +448,15 @@ function createChip(React, runtime = {}) {
       const win = getWindow()
       if (element === null || element === undefined || win === undefined) {
         setOpen(true)
-        if (!savingRef.current) void loadState(true)
+        // A pending failed save keeps its retry affordance and the confirmed
+        // state on screen; a quiet refresh would clear both.
+        if (failedRef.current === null && !savingRef.current) void loadState(true)
         return
       }
       const rect = element.getBoundingClientRect()
       setAnchor(panelAnchor(rect, { width: win.innerWidth, height: win.innerHeight }))
       setOpen(true)
-      if (!savingRef.current) void loadState(true)
+      if (failedRef.current === null && !savingRef.current) void loadState(true)
     }, [getWindow, loadState])
 
     React.useEffect(() => {
@@ -436,89 +527,93 @@ function createChip(React, runtime = {}) {
     const loaded = state !== null
     const canEdit = loaded && hasCwd
 
+    const maxHeight = anchor?.maxHeight ?? 600
+    const width = anchor?.width ?? 400
+    const isEntry = preference.level === 'entry'
+    const selected = new Set(preference.described)
+    const chars = loaded ? estimateChars(skills, preference.level, preference.described) : null
+    const listMessage = !loaded
+      ? (!hasCwd ? TEXT.cwdMissing : error != null ? TEXT.loadFailed : TEXT.loading)
+      : skills.length === 0
+        ? TEXT.listEmpty
+        : visible.length === 0
+          ? TEXT.empty
+          : null
+
     const panel = h('div', {
       ref: panelRef,
       role: 'dialog',
       'aria-label': TEXT.title,
-      'aria-modal': 'false',
-      style: panelStyle(anchor),
-    }, [
-      h('div', { key: 'head', style: headStyle }, [
-        h('div', { key: 'titles', style: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 } }, [
-          h('span', { key: 't', style: titleStyle }, TEXT.title),
-          h('span', { key: 's', style: hintStyle }, TEXT.subtitle),
-        ]),
-        h('button', {
-          key: 'x',
-          type: 'button',
-          'aria-label': TEXT.close,
-          onClick: () => setOpen(false),
-          style: closeStyle,
-        }, '×'),
-      ]),
-      h('div', { key: 'body', style: bodyStyle }, [
-        h('div', { key: 'safe', style: safeStyle }, TEXT.noDisable),
-        !hasCwd
-          ? h('div', { key: 'nocwd', style: lockStyle }, TEXT.cwdMissing)
-          : locked === null
-            ? null
-            : h('div', { key: 'lock', style: lockStyle }, [
-              h('strong', { key: 'a' }, `${TEXT.locked}（${TEXT.levels[locked.level]?.label ?? locked.level}）`),
-              h('div', { key: 'b', style: { marginTop: '3px' } }, TEXT.lockedDetail),
-              preference.level === locked.level
-                ? null
-                : h('div', { key: 'c', style: { marginTop: '3px' } },
-                  `待此目录的新会话生效：${TEXT.levels[preference.level]?.label ?? preference.level}`),
-            ]),
-        h('div', { key: 'levels', role: 'radiogroup', 'aria-label': '技能描述档位', style: levelRowStyle }, LEVELS.map(level => h('label', {
-          key: level,
-          style: levelChoiceStyle(preference.level === level),
-          title: TEXT.levels[level].hint,
-        }, [
-          h('input', {
-            key: 'r',
-            type: 'radio',
-            name: `skill-picker-level-${sessionId}`,
-            checked: preference.level === level,
-            disabled: !canEdit,
-            onChange: () => {
-              const current = preferenceRef.current
-              save({ level, described: current.described })
-            },
-            style: radioStyle,
-          }),
-          h('span', { key: 'l', style: levelLabelStyle }, TEXT.levels[level].label),
-        ]))),
-        h('div', { key: 'levelHint', style: levelHintLineStyle }, TEXT.levels[preference.level].hint),
-        h('div', { key: 'editHint', style: editHintStyle }, TEXT.editHint),
+      className: 'dsh-sp',
+      'data-compact': maxHeight < (width < 300 ? 480 : 440),
+      style: {
+        left: anchor?.left ?? 8,
+        ...(anchor?.top != null ? { top: anchor.top } : { bottom: anchor?.bottom ?? 60 }),
+        width,
+        maxWidth: 'calc(100vw - 16px)',
+        maxHeight,
+      },
+    },
+    h('style', null, PANEL_CSS),
+    h('header', { className: 'sp-head' },
+      h('div', null, h('h2', null, TEXT.title), h('p', { className: 'sp-hint' }, TEXT.subtitle)),
+      h('button', {
+        type: 'button',
+        className: 'sp-action',
+        'aria-label': TEXT.close,
+        autoFocus: true,
+        onClick: () => setOpen(false),
+      }, '×'),
+    ),
+    h('div', { className: 'sp-body' },
+      h('div', { className: 'sp-controls' },
+        h('p', { className: 'sp-alert' }, TEXT.noDisable),
+        locked
+          ? h('div', { className: 'sp-alert', 'data-tone': 'warn' },
+            h('strong', null, `${TEXT.locked}（${TEXT.levels[locked.level]?.label ?? locked.level}）`),
+            h('p', null, '修改仅影响此目录的新会话。'))
+          : canEdit && h('p', { className: 'sp-hint' }, '首次生成目录前，修改对本会话生效。'),
+        h('div', { className: 'sp-segments', role: 'radiogroup', 'aria-label': '技能描述档位' },
+          LEVELS.map(level => h('label', { key: level, className: 'sp-segment' },
+            h('input', {
+              type: 'radio',
+              name: `skill-picker-level-${sessionId}`,
+              checked: preference.level === level,
+              disabled: !canEdit,
+              onChange: () => save({ level, described: preferenceRef.current.described }),
+            }),
+            h('span', null, TEXT.levels[level].label),
+          )),
+        ),
+        h('p', { className: 'sp-hint' }, TEXT.levels[preference.level].hint,
+          !isEntry && '。切回「仅入口」可继续使用原有勾选。'),
         h('input', {
-          key: 'q',
           type: 'search',
+          className: 'sp-search',
           value: query,
           placeholder: TEXT.search,
-          autoFocus: true,
+          'aria-label': TEXT.search,
           disabled: !canEdit,
           onChange: event => setQuery(event.target.value),
-          style: searchStyle,
         }),
-        h('div', { key: 'list', style: listStyle }, !loaded
-          ? error !== null
-            ? h('div', { key: 'loaderr', style: hintStyle }, `${TEXT.loadFailed}: ${error}`)
-            : h('div', { key: 'loading', style: hintStyle }, hasCwd ? TEXT.loading : TEXT.cwdMissing)
-          : skills.length === 0
-            ? h('div', { key: 'none', style: hintStyle }, TEXT.listEmpty)
-            : visible.length === 0
-              ? h('div', { key: 'nomatch', style: hintStyle }, TEXT.empty)
-              : visible.map(skill => h('label', {
-                key: skill.name,
-                style: rowStyle(preference.level),
+      ),
+      h('ul', { className: 'sp-list', role: 'list', 'aria-label': '技能列表', tabIndex: loaded && !isEntry ? 0 : undefined },
+        listMessage != null
+          ? h('li', { className: 'sp-empty sp-hint' }, listMessage)
+          : visible.map(skill => {
+            const checked = selected.has(skill.name)
+            const describedHere = skill.description !== '' &&
+              (preference.level === 'full' || (isEntry && checked))
+            const editable = canEdit && isEntry
+            return h('li', { key: skill.name },
+              h(editable ? 'label' : 'div', {
+                className: 'sp-row',
                 title: skill.description === '' ? skill.name : skill.description,
-              }, [
-                h('input', {
-                  key: 'c',
+              },
+                editable && h('input', {
                   type: 'checkbox',
-                  disabled: !canEdit || preference.level !== 'entry',
-                  checked: preference.described.includes(skill.name),
+                  className: 'sp-check',
+                  checked,
                   'aria-label': skill.name,
                   onChange: event => {
                     const current = preferenceRef.current
@@ -528,26 +623,24 @@ function createChip(React, runtime = {}) {
                     })
                   },
                 }),
-                h('span', { key: 'n', style: nameStyle }, skill.name),
-                preference.described.includes(skill.name)
-                  ? h('span', { key: 'd', style: badgeStyle }, TEXT.described)
-                  : skill.description === ''
-                    ? h('span', { key: 'nd', style: hintStyle }, TEXT.noDescription)
-                    : null,
-              ]))),
-      ]),
-      h('div', { key: 'foot', style: footStyle }, [
-        error === null
-          ? null
-          : h('span', { key: 'e', style: errorStyle, title: error }, `${errorKind === 'load' ? TEXT.loadFailed : TEXT.saveFailed}: ${error}`),
-        error === null
-          ? null
-          : h('button', { key: 'r', type: 'button', onClick: retry, style: retryStyle }, TEXT.retry),
-        busy ? h('span', { key: 'b', style: hintStyle }, TEXT.saving) : null,
-        h('span', { key: 's', style: { marginLeft: 'auto', ...hintStyle } },
-          `${estimateChars(skills, preference.level, preference.described)} ${TEXT.chars} · ≈${estimateTokens(estimateChars(skills, preference.level, preference.described))} ${TEXT.tokens}`),
-      ]),
-    ])
+                h('span', { className: 'sp-name', title: skill.name }, skill.name),
+                h('span', { className: 'sp-pill', 'data-described': describedHere },
+                  describedHere ? TEXT.described : TEXT.noDescription),
+              ),
+            )
+          }),
+      ),
+    ),
+    h('footer', { className: 'sp-foot' },
+      error != null && h('div', { className: 'sp-feedback' },
+        h('span', { role: 'alert', className: 'sp-error', title: error },
+          errorKind === 'save' ? '保存未确认，已显示上次确认的设置。' : TEXT.loadFailed),
+        h('button', { type: 'button', className: 'sp-action', onClick: retry }, TEXT.retry),
+      ),
+      h('div', { role: 'status', className: 'sp-hint' }, busy ? TEXT.saving : ''),
+      chars != null && h('div', { className: 'sp-stats' },
+        `${chars} ${TEXT.chars} ≈ ${estimateTokens(chars)} ${TEXT.tokens}`),
+    ))
 
     const document0 = getDocument()
     if (document0 === undefined) return button
@@ -556,14 +649,12 @@ function createChip(React, runtime = {}) {
 }
 
 // --- presentation -----------------------------------------------------------
-// Theme tokens come from @deepseek-ai/dsh-client-ui-theme; fallbacks keep the
-// control readable if a token is renamed.
+// Theme tokens come from @deepseek-ai/dsh-client-ui-theme. Panel styling lives
+// in PANEL_CSS, mounted with the panel itself.
 
-const BORDER = 'var(--dsw-alias-border-l1, rgba(127,127,127,.25))'
-const OVERLAY = 'var(--dsw-alias-bg-overlay, #fff)'
-const LABEL = 'var(--dsw-alias-label-primary, currentColor)'
-const MUTED = 'var(--dsw-alias-label-secondary, rgba(127,127,127,.9))'
-const BRAND = 'var(--dsw-alias-brand-primary, #3b82f6)'
+const BORDER = 'var(--dsw-alias-border-l1)'
+const MUTED = 'var(--dsw-alias-label-secondary)'
+const BRAND = 'var(--dsw-alias-brand-primary)'
 
 function chipStyle(active) {
   return {
@@ -593,117 +684,18 @@ function chipStyle(active) {
 function panelAnchor(rect, viewport) {
   const gap = 8
   const margin = 8
-  const width = Math.min(360, Math.max(240, viewport.width - 16))
+  const width = Math.min(400, Math.max(240, viewport.width - 16))
   const left = Math.max(margin, Math.min(rect.left, viewport.width - width - margin))
   const spaceAbove = rect.top - gap - margin
   const spaceBelow = viewport.height - rect.bottom - gap - margin
   const below = spaceAbove < 320 && spaceBelow > spaceAbove
-  const maxHeight = Math.min(560, Math.max(120, below ? spaceBelow : spaceAbove))
+  // No fixed floor: a floor bigger than the free space would push the panel
+  // past the viewport edge. Compact mode keeps a short panel usable instead.
+  const maxHeight = Math.min(600, Math.max(0, below ? spaceBelow : spaceAbove))
   return below
     ? { left, width, top: rect.bottom + gap, maxHeight }
     : { left, width, bottom: viewport.height - rect.top + gap, maxHeight }
 }
-
-function panelStyle(anchor) {
-  return {
-    position: 'fixed',
-    left: `${anchor?.left ?? 12}px`,
-    ...(typeof anchor?.top === 'number'
-      ? { top: `${anchor.top}px` }
-      : { bottom: `${anchor?.bottom ?? 60}px` }),
-    width: `${anchor?.width ?? 360}px`,
-    maxWidth: 'calc(100vw - 16px)',
-    boxSizing: 'border-box',
-    maxHeight: `${anchor?.maxHeight ?? 560}px`,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-    padding: '12px',
-    overflow: 'hidden',
-    color: LABEL,
-    background: OVERLAY,
-    border: `1px solid ${BORDER}`,
-    borderRadius: '12px',
-    boxShadow: '0 12px 32px rgba(0,0,0,.18)',
-    zIndex: 80,
-    fontSize: '12px',
-  }
-}
-
-// The panel clips to its maxHeight, so the middle section owns the scrollbar.
-const bodyStyle = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '8px',
-  flex: '1 1 auto',
-  minHeight: 0,
-  overflowY: 'auto',
-  overflowX: 'hidden',
-  overscrollBehavior: 'contain',
-  paddingRight: '2px',
-}
-
-const headStyle = { display: 'flex', alignItems: 'flex-start', gap: '8px' }
-const titleStyle = { fontSize: '13px', fontWeight: 600 }
-const hintStyle = { fontSize: '11px', lineHeight: '1.4', color: MUTED }
-const closeStyle = { marginLeft: 'auto', border: 'none', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: '16px', lineHeight: '1' }
-const safeStyle = { flexShrink: 0, fontSize: '11px', lineHeight: '1.45', color: MUTED, padding: '6px 8px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-1, rgba(127,127,127,.08))' }
-const lockStyle = { flexShrink: 0, padding: '7px 8px', borderRadius: '8px', background: 'color-mix(in srgb, var(--dsw-alias-state-warn-primary, #b45309) 14%, transparent)', color: 'var(--dsw-alias-state-warn-primary, #b45309)', lineHeight: '1.45' }
-const levelRowStyle = { flexShrink: 0, display: 'flex', gap: '6px' }
-
-// Three equal cells; the hint for the active cell sits below the group, which
-// keeps the skill list in view on short windows.
-const radioStyle = { flexShrink: 0, margin: 0, accentColor: BRAND }
-const levelLabelStyle = { fontWeight: 500, lineHeight: '1.2', whiteSpace: 'nowrap' }
-const levelHintLineStyle = { flexShrink: 0, ...hintStyle }
-const editHintStyle = { flexShrink: 0, ...hintStyle }
-
-function levelChoiceStyle(active) {
-  return {
-    flex: '1 1 0',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '6px',
-    padding: '7px 4px',
-    border: `1px solid ${active ? BRAND : BORDER}`,
-    borderRadius: '8px',
-    background: active ? `color-mix(in srgb, ${BRAND} 12%, transparent)` : 'transparent',
-    cursor: 'pointer',
-  }
-}
-
-const searchStyle = {
-  flexShrink: 0,
-  height: '28px',
-  padding: '0 8px',
-  color: LABEL,
-  background: 'var(--dsw-alias-bg-layer-1, transparent)',
-  border: `1px solid ${BORDER}`,
-  borderRadius: '8px',
-  fontSize: '12px',
-}
-
-const listStyle = { flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '2px', minHeight: '60px' }
-
-function rowStyle(level) {
-  return {
-    display: 'grid',
-    gridTemplateColumns: '16px 1fr auto',
-    alignItems: 'center',
-    gap: '6px',
-    padding: '3px 4px',
-    borderRadius: '6px',
-    cursor: level === 'entry' ? 'pointer' : 'default',
-    opacity: level === 'entry' ? 1 : 0.7,
-  }
-}
-
-const nameStyle = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: '11px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
-const badgeStyle = { fontSize: '10px', padding: '0 4px', borderRadius: '4px', color: BRAND, border: `1px solid color-mix(in srgb, ${BRAND} 45%, transparent)` }
-const footStyle = { display: 'flex', alignItems: 'center', gap: '6px', borderTop: `1px solid ${BORDER}`, paddingTop: '8px', flexWrap: 'wrap' }
-const errorStyle = { color: 'var(--dsw-alias-state-error-primary, #dc2626)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '220px' }
-const retryStyle = { border: 'none', background: 'transparent', color: BRAND, cursor: 'pointer', padding: '0', fontSize: '11px' }
 
 // --- registration -----------------------------------------------------------
 
