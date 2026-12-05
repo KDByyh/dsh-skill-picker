@@ -1,4 +1,4 @@
-# 接手：dsh-skill-picker（0.5.1，MVP 已实现）
+# 接手：dsh-skill-picker（0.5.2，紧凑行、中文词库与模型视角标记已实现）
 
 写给下一个对话。这份文件假设你没有本次对话的历史，只按文件执行。
 
@@ -9,6 +9,8 @@
 用户的长期要求，继续有效：
 
 - 需要安装插件或修改 DSH profile 时**先问**，不要自己装。
+- **每次动手改代码之前，先 `git fetch origin` 并把改动建立在最新 `origin/main` 上**；队长可能已经实现了同一件事，先同步再优化，避免白做和冲突。
+- 推送走本机代理 `http://127.0.0.1:7897`（`git -c http.proxy=… push`），直连 `github.com:443` 在这台机器上不通。
 - 没有在真实页面验证过的功能，必须明确写成「未验证」。
 - 不在 C 盘改代码；C 盘那份只是历史基线，只读。
 
@@ -16,8 +18,9 @@
 
 ## 1. 一句话状态
 
-- 仓库 `E:\dsh-skill-picker`，分支 `main`，工作树干净，已推送 `origin/main`，版本 `0.5.1`（HEAD 见 `git log`，当前为 PR #2 的合并提交 `460e03a`）。
+- 仓库 `main` 当前为 `9068eda`（在 PR #2 合并提交 `460e03a` 之后补了 0.5.1 词库复核记录），版本 `0.5.1`。
 - 0.5.1 来自外部 PR #2（`xuanranq/feat/zh-compact-rows`，提交 `4ac7149`）：只动词库、版本号、README 一行和生成物 `client.js`，没有改代码和测试。改动是把词库从 17 条扩到 28 条、每条都加 `descriptionZh`。
+- 0.5.2（分支 `feat/model-visible-pill`，PR #3）把行尾胶囊从「带描述/无描述」改成「模型可见/模型不可见」，并加悬停说明，避免和「面板里有没有中文」混淆。
 - profile 以 `"dsh-skill-picker": "link:E:/dsh-skill-picker"` 挂载，`node_modules\dsh-skill-picker` 是指向仓库的 junction，包内 `version` 已是 `0.5.1`。
 - 功能面全部落地：`conversation.input.left` 的「技能」chip 和面板、`GET/PUT /dsh-skill-picker/state`、包装 `ctx.skills.snapshot` 按目录和会话裁描述。
 - 逻辑测试与打包检查全绿（2026-12-05 实跑，逐条 exit 0）。真实页面上的显示、点击、保存反馈**没有由 agent 验证**：本会话没有浏览器控制权。

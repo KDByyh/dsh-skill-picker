@@ -55,6 +55,15 @@ assert.ok(!PANEL_CSS.includes('.sp-row'), 'the old full-width row rules must be 
 assert.ok(!PANEL_CSS.includes('.sp-summary'), 'the old two-line summary clamp must be gone')
 ok('rows collapse to one 38px bar with a per-row detail fold')
 
+// The pill reports the model catalog, not the panel: a row can be "模型不可见"
+// and still open a description here, so the copy must not say "no description".
+assert.equal(TEXT.described, '模型可见')
+assert.equal(TEXT.noDescription, '模型不可见')
+assert.ok(TEXT.describedHint.includes('模型'))
+assert.ok(TEXT.noDescriptionHint.includes('仍可用'), 'the hidden-description hint must say the skill still works')
+assert.ok(TEXT.noDisable.startsWith('取消勾选只让模型看不到'), 'the notice must lead with what unchecking changes')
+ok('the row pill speaks from the model catalog, not from the details region')
+
 const base = 'http://127.0.0.1:60680/'
 assert.equal(
   stateUrl(base, 'C:\\工作 目录\\项目', 's1'),

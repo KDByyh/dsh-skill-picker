@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2
+
+- Rename the row pill to the model's point of view: **模型可见** / **模型不可见**, with a tooltip explaining that 不可见 only means the description is not sent to the model — the skill still resolves by name and the details fold still shows the description.
+- Reword the "unchecking does not disable" notice to lead with what unchecking actually changes.
+- Document that the pill state and the Chinese dictionary are unrelated.
+
 ## 0.5.1
 
 - Add `descriptionZh` to every dictionary entry: the 17 existing ones plus 11 new names (`memory-config`, `memory-recall`, `memory-to-skill`, `univer`, `univer-sheet`, `univer-doc`, `univer-slide`, `univer-base`, `univer-board`, `univer-cross-unit-formula`, `univer-embed`), 28 entries total. The five translations 0.5.0 shipped are unchanged.
