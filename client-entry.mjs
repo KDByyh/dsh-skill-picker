@@ -62,6 +62,12 @@ export const TEXT = {
   locked: '本会话已锁定',
   lockedDetail: '当前会话的目录已经按锁定时的选择生成，改档或改勾选只作用于此目录新建的会话。',
   editHint: '勾选只在「仅入口」档生效；切到其他档位不会清空已勾选项。',
+  systemSwitch: '显示底层优化技能',
+  extensionGroup: '扩展功能',
+  systemGroup: '底层优化',
+  systemOnly: '仅底层优化有匹配项，开启上方开关查看。',
+  extensionEmpty: '扩展功能没有匹配项。',
+  systemEmpty: '底层优化没有匹配项。',
   cwdMissing: '还没取到当前会话的工作目录，无法读取或保存这个目录的选择。',
   loadFailed: '读取失败',
   saveFailed: '保存失败',
@@ -150,6 +156,72 @@ export const PANEL_CSS = `
 .dsh-sp .sp-feedback { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .dsh-sp .sp-error { color: var(--dsw-alias-state-error-primary); }
 .dsh-sp .sp-stats { text-align: end; color: var(--sp-muted); font-variant-numeric: tabular-nums; }
+.dsh-sp .sp-system-control { display: flex; flex-direction: column; gap: 3px; }
+.dsh-sp .sp-system-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid var(--sp-line);
+  border-radius: 8px;
+  background: var(--sp-layer);
+  color: var(--sp-text);
+  text-align: start;
+  cursor: pointer;
+}
+.dsh-sp .sp-system-switch:focus-visible { outline: 2px solid var(--sp-brand); outline-offset: 2px; }
+.dsh-sp .sp-switch-track {
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 0 34px;
+  height: 20px;
+  border: 1px solid var(--sp-line-strong);
+  border-radius: 999px;
+  background: var(--sp-raised);
+}
+.dsh-sp .sp-switch-track::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sp-text);
+  transition: inset-inline-start 140ms ease;
+}
+.dsh-sp .sp-system-switch[aria-checked='true'] .sp-switch-track {
+  background: color-mix(in srgb, var(--sp-brand) 32%, var(--sp-layer));
+  border-color: var(--sp-brand);
+}
+.dsh-sp .sp-system-switch[aria-checked='true'] .sp-switch-track::after { inset-inline-start: 17px; }
+.dsh-sp .sp-system-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 160ms ease; }
+.dsh-sp .sp-system-fold[data-open='true'] { grid-template-rows: 1fr; }
+.dsh-sp .sp-fold-inner { min-height: 0; overflow: hidden; }
+.dsh-sp .sp-group-title { margin: 0; padding: 7px; color: var(--sp-muted); font-size: 12px; }
+.dsh-sp .sp-group-rows { margin: 0; padding: 0; list-style: none; }
+.dsh-sp .sp-row.sp-bilingual { align-items: flex-start; padding-block: 7px; }
+.dsh-sp .sp-bilingual .sp-check { margin-block-start: 2px; }
+.dsh-sp .sp-row-copy { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; gap: 2px; }
+.dsh-sp .sp-row-copy .sp-name { flex: none; white-space: normal; overflow-wrap: anywhere; }
+.dsh-sp .sp-cn { overflow-wrap: anywhere; color: var(--sp-text); font-weight: 600; }
+.dsh-sp .sp-original, .dsh-sp .sp-summary { color: var(--sp-muted); }
+.dsh-sp .sp-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dsh-sp .sp-system-fold, .dsh-sp .sp-switch-track::after { transition: none; }
+}
+@media (forced-colors: active) {
+  .dsh-sp .sp-switch-track::after { box-sizing: border-box; border: 2px solid currentColor; }
+}
 `
 
 /**
@@ -241,6 +313,56 @@ export function describedCount(skills, selection) {
 }
 
 /**
+ * Prefixes that mark a whole namespace as low-level. Deliberately empty: names
+ * such as `dsh-doc` are user-facing despite the prefix, and the ACL diagnostic
+ * has none, so exact groups in the dictionary decide, not the name.
+ */
+export const SYSTEM_PREFIXES = []
+
+/** Case- and width-insensitive search key. */
+function searchKey(value) {
+  return value.normalize('NFKC').toLowerCase().trim()
+}
+
+/**
+ * Split skills into the always-visible extension group and the foldable
+ * low-level group, filtered by one query.
+ *
+ * A dictionary entry's exact `group` wins; the prefix list is the fallback; an
+ * unknown skill is user-facing. Rows keep the original `skill`, so selection,
+ * saving and counting never depend on the display dictionary.
+ *
+ * @param skills - `{ name, description }` rows from the Host.
+ * @param query - raw search text; matches name, description, title, summary and aliases.
+ * @param dictionary - `skills-zh.json` content, keyed by exact skill name.
+ * @param prefixes - low-level namespace prefixes, tried only without an exact group.
+ * @returns `{ extension, system, systemTotal, searching }`.
+ */
+export function findSkillGroups(skills, query, dictionary = {}, prefixes = SYSTEM_PREFIXES) {
+  const dict = dictionary !== null && typeof dictionary === 'object' ? dictionary : {}
+  const rows = Array.isArray(skills) ? skills : []
+  const prefixList = Array.isArray(prefixes) ? prefixes : []
+  const needle = searchKey(typeof query === 'string' ? query : '')
+  const extension = []
+  const system = []
+  let systemTotal = 0
+  for (const skill of rows) {
+    const meta = Object.hasOwn(dict, skill.name) ? dict[skill.name] : {}
+    const group = meta?.group === 'extension' || meta?.group === 'system'
+      ? meta.group
+      : prefixList.some(prefix => typeof prefix === 'string' && prefix !== '' && skill.name.startsWith(prefix))
+        ? 'system'
+        : 'extension'
+    if (group === 'system') systemTotal += 1
+    const fields = [skill.name, skill.description, meta?.titleZh, meta?.summaryZh, ...(Array.isArray(meta?.aliases) ? meta.aliases : [])]
+    if (needle !== '' && !fields.some(value => typeof value === 'string' && searchKey(value).includes(needle))) continue
+    const row = { skill, titleZh: meta?.titleZh, summaryZh: meta?.summaryZh }
+    ;(group === 'system' ? system : extension).push(row)
+  }
+  return { extension, system, systemTotal, searching: needle !== '' }
+}
+
+/**
  * Approximate rendered catalog size in characters for one level, matching the
  * catalog's `- \`name\`: description` line framing. Used by the chip's footer.
  * @param skills - skills the Host reported.
@@ -275,6 +397,9 @@ export function createChip(React, runtime = {}) {
   const createPortal = runtime.createPortal ?? ((node) => node)
   const getDocument = runtime.getDocument ?? (() => (typeof document === 'undefined' ? undefined : document))
   const getWindow = runtime.getWindow ?? (() => (typeof window === 'undefined' ? undefined : window))
+  // Display-only dictionary embedded at build time; empty when the Host or a
+  // test calls `createChip` without one, which falls back to raw names.
+  const SKILLS_ZH = runtime.skillsZh ?? {}
 
   return function SkillPickerChip(props) {
     const sessionId = props?.sessionId
@@ -290,6 +415,9 @@ export function createChip(React, runtime = {}) {
     const [busy, setBusy] = React.useState(false)
     const [query, setQuery] = React.useState('')
     const [anchor, setAnchor] = React.useState(null)
+    const [showSystem, setShowSystem] = React.useState(false)
+    // Stable id for the fold region referenced by `aria-controls`.
+    const systemId = React.useId ? React.useId() : 'skill-picker-system'
     const buttonRef = React.useRef(null)
     const panelRef = React.useRef(null)
     const wasOpenRef = React.useRef(false)
@@ -431,6 +559,7 @@ export function createChip(React, runtime = {}) {
     }, [state, errorKind, loadState, drain])
 
     const openPopover = React.useCallback(() => {
+      setShowSystem(false)
       const element = buttonRef.current
       const win = getWindow()
       if (element === null || element === undefined || win === undefined) {
@@ -477,6 +606,9 @@ export function createChip(React, runtime = {}) {
       wasOpenRef.current = open
     }, [open])
 
+    // The fold is a viewing preference: a different Session starts collapsed.
+    React.useEffect(() => { setShowSystem(false) }, [sessionId])
+
     const preference = state?.preference ?? { level: 'entry', described: [] }
     const locked = state?.locked ?? null
     const skills = state?.skills ?? []
@@ -507,12 +639,10 @@ export function createChip(React, runtime = {}) {
     if (typeof sessionId !== 'string') return null
     if (!open) return button
 
-    const filter = query.trim().toLowerCase()
-    const visible = filter === ''
-      ? skills
-      : skills.filter(skill => skill.name.toLowerCase().includes(filter) || skill.description.toLowerCase().includes(filter))
     const loaded = state !== null
     const canEdit = loaded && hasCwd
+    const groups = findSkillGroups(skills, query, SKILLS_ZH)
+    const matchCount = groups.extension.length + groups.system.length
 
     const maxHeight = anchor?.maxHeight ?? 600
     const width = anchor?.width ?? 400
@@ -523,9 +653,64 @@ export function createChip(React, runtime = {}) {
       ? (!hasCwd ? TEXT.cwdMissing : error != null ? TEXT.loadFailed : TEXT.loading)
       : skills.length === 0
         ? TEXT.listEmpty
-        : visible.length === 0
+        : matchCount === 0
           ? TEXT.empty
           : null
+
+    const systemHint = groups.searching
+      ? `底层优化匹配 ${groups.system.length} 项${!showSystem && groups.system.length > 0 ? '，开启后查看' : ''}`
+      : `共 ${groups.systemTotal} 项，仅影响列表显示`
+    // The switch is the only control for the fold; `inert` keeps the collapsed
+    // rows out of the tab order, which `aria-hidden` alone cannot do.
+    const systemControl = loaded && groups.systemTotal > 0 && h('div', { className: 'sp-system-control' },
+      h('button', {
+        type: 'button',
+        className: 'sp-system-switch',
+        role: 'switch',
+        'aria-checked': showSystem,
+        'aria-controls': systemId,
+        'aria-describedby': `${systemId}-hint`,
+        onClick: () => setShowSystem(on => !on),
+      },
+        h('span', null, TEXT.systemSwitch),
+        h('span', { className: 'sp-switch-track', 'aria-hidden': true }),
+      ),
+      h('p', { id: `${systemId}-hint`, className: 'sp-hint', role: 'status' }, systemHint),
+    )
+
+    function renderRow({ skill, titleZh, summaryZh }) {
+      const checked = selected.has(skill.name)
+      const editable = canEdit && isEntry
+      const describedHere = skill.description !== '' &&
+        (preference.level === 'full' || (isEntry && checked))
+      const summary = summaryZh || skill.description
+      return h('li', { key: skill.name },
+        h(editable ? 'label' : 'div', { className: 'sp-row sp-bilingual' },
+          editable && h('input', {
+            type: 'checkbox',
+            className: 'sp-check',
+            checked,
+            'aria-label': titleZh ? `${titleZh}（${skill.name}）` : skill.name,
+            onChange: event => {
+              const current = preferenceRef.current
+              save({
+                level: current.level,
+                described: setDescribed(current.described, skill.name, event.target.checked),
+              })
+            },
+          }),
+          h('span', { className: 'sp-row-copy' },
+            titleZh && h('strong', { className: 'sp-cn', lang: 'zh-CN' }, titleZh),
+            h('span', { className: titleZh ? 'sp-name sp-original' : 'sp-name', title: skill.name }, skill.name),
+            summary && h('span', { className: 'sp-summary', title: summary }, summary),
+          ),
+          h('span', { className: 'sp-pill', 'data-described': describedHere },
+            describedHere ? TEXT.described : TEXT.noDescription),
+        ),
+      )
+    }
+
+    const renderRows = rows => h('ul', { className: 'sp-group-rows', role: 'list' }, rows.map(renderRow))
 
     const panel = h('div', {
       ref: panelRef,
@@ -583,39 +768,32 @@ export function createChip(React, runtime = {}) {
           disabled: !canEdit,
           onChange: event => setQuery(event.target.value),
         }),
+        systemControl,
       ),
-      h('ul', { className: 'sp-list', role: 'list', 'aria-label': '技能列表', tabIndex: loaded && !isEntry ? 0 : undefined },
-        listMessage != null
-          ? h('li', { className: 'sp-empty sp-hint' }, listMessage)
-          : visible.map(skill => {
-            const checked = selected.has(skill.name)
-            const describedHere = skill.description !== '' &&
-              (preference.level === 'full' || (isEntry && checked))
-            const editable = canEdit && isEntry
-            return h('li', { key: skill.name },
-              h(editable ? 'label' : 'div', {
-                className: 'sp-row',
-                title: skill.description === '' ? skill.name : skill.description,
-              },
-                editable && h('input', {
-                  type: 'checkbox',
-                  className: 'sp-check',
-                  checked,
-                  'aria-label': skill.name,
-                  onChange: event => {
-                    const current = preferenceRef.current
-                    save({
-                      level: current.level,
-                      described: setDescribed(current.described, skill.name, event.target.checked),
-                    })
-                  },
-                }),
-                h('span', { className: 'sp-name', title: skill.name }, skill.name),
-                h('span', { className: 'sp-pill', 'data-described': describedHere },
-                  describedHere ? TEXT.described : TEXT.noDescription),
-              ),
-            )
-          }),
+      h('div', { className: 'sp-list', role: 'region', 'aria-label': '技能列表', tabIndex: 0 },
+        listMessage != null && h('p', { className: 'sp-empty sp-hint' }, listMessage),
+        listMessage == null && h('section', null,
+          h('h3', { className: 'sp-group-title' }, `${TEXT.extensionGroup}（${groups.extension.length}）`),
+          groups.extension.length > 0
+            ? renderRows(groups.extension)
+            : h('p', { className: 'sp-empty sp-hint' }, showSystem ? TEXT.extensionEmpty : TEXT.systemOnly),
+        ),
+        loaded && groups.systemTotal > 0 && h('div', {
+          id: systemId,
+          className: 'sp-system-fold',
+          'data-open': showSystem,
+          'aria-hidden': !showSystem,
+          ref: node => { if (node) node.inert = !showSystem },
+        },
+          h('div', { className: 'sp-fold-inner' },
+            h('section', null,
+              h('h3', { className: 'sp-group-title' }, `${TEXT.systemGroup}（${groups.system.length}）`),
+              groups.system.length > 0
+                ? renderRows(groups.system)
+                : h('p', { className: 'sp-empty sp-hint' }, TEXT.systemEmpty),
+            ),
+          ),
+        ),
       ),
     ),
     h('footer', { className: 'sp-foot' },

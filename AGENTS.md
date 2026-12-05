@@ -1,4 +1,4 @@
-# 接手：dsh-skill-picker（0.3.0，MVP 已实现）
+# 接手：dsh-skill-picker（0.4.0，MVP 已实现）
 
 写给下一个对话。这份文件假设你没有本次对话的历史，只按文件执行。
 
@@ -16,11 +16,11 @@
 
 ## 1. 一句话状态
 
-- 仓库 `E:\dsh-skill-picker`，分支 `main`，工作树干净，已推送 `origin/main`，版本 `0.3.0`（HEAD 见 `git log`）。
-- profile 以 `"dsh-skill-picker": "link:E:/dsh-skill-picker"` 挂载，`node_modules\dsh-skill-picker` 是指向仓库的 junction，包内 `version` 已是 `0.3.0`。
+- 仓库 `E:\dsh-skill-picker`，分支 `main`，工作树干净，已推送 `origin/main`，版本 `0.4.0`（HEAD 见 `git log`）。
+- profile 以 `"dsh-skill-picker": "link:E:/dsh-skill-picker"` 挂载，`node_modules\dsh-skill-picker` 是指向仓库的 junction，包内 `version` 已是 `0.4.0`。
 - 功能面全部落地：`conversation.input.left` 的「技能」chip 和面板、`GET/PUT /dsh-skill-picker/state`、包装 `ctx.skills.snapshot` 按目录和会话裁描述。
 - 逻辑测试与打包检查全绿（2026-12-05 实跑，逐条 exit 0）。真实页面上的显示、点击、保存反馈**没有由 agent 验证**：本会话没有浏览器控制权。
-- 面板在 0.3.0 重做成独立样式表（`PANEL_CSS`）加分段控件，几何和滚动行为用 headless Chrome 量过，同样不等于线上验证。
+- 面板在 0.3.0 重做成独立样式表（`PANEL_CSS`）加分段控件；0.4.0 加中文词库、扩展/底层分组和折叠开关。几何和滚动行为用 headless Chrome 量过，同样不等于线上验证。
 
 ---
 
@@ -72,11 +72,11 @@
 | `store.mjs` | 状态文件读写，无 DSH 依赖。`.tmp` + `rename`，promise 队列串行化 |
 | `route.mjs` | `GET/PUT /dsh-skill-picker/state` 的纯逻辑，返回 `{status, headers, body}`，便于脱离 Host 测 |
 | `cwd.mjs` | `canonicalCwd()`。UI 和 Host 共用这一个规范化函数，别再各写一份 |
-| `client-entry.mjs` | 浏览器侧源文件：chip、面板、`PANEL_CSS`、`panelAnchor()` |
+| `client-entry.mjs` | 浏览器侧源文件：chip、面板、`PANEL_CSS`、`panelAnchor()`、`findSkillGroups()` |
 | `client.js` | **生成物**，由 `scripts/build-client.mjs` 从 `client-entry.mjs` 产出，不要手改 |
-| `scripts/build-client.mjs` | 构建；`--check` 在两者不一致时失败，防漂移 |
+| `skills-zh.json` | 展示词库（中文短名、摘要、别名、`group`）。构建输入，被嵌进 `client.js`；不参与裁剪，也不进状态文件 |
 | `scripts/pack-check.mjs` | 按 `files` 打包、解压、逐个 import 入口 |
-| `test.mjs` / `route-test.mjs` / `client-test.mjs` / `smoke.mjs` | 17 / 24 / 9 / 13 项断言；`smoke.mjs` 需要能解析 `@deepseek-ai/schemastery` |
+| `test.mjs` / `route-test.mjs` / `client-test.mjs` / `smoke.mjs` | 17 / 24 / 10 / 13 项断言；`smoke.mjs` 需要能解析 `@deepseek-ai/schemastery` |
 | `measure.mjs` | 量目录字符数，不依赖 DSH |
 | `cordis.patch.yml` | bundle patch，`id` 必须与包名一致，不能写行尾注释 |
 | `locale/*.json`、`icon.svg` | 插件商城展示元数据，界面文案不在这里（文案在 `client-entry.mjs` 的 `TEXT`） |
@@ -111,6 +111,7 @@
 - **`ctx.effect` 卸载时 `restore()`**，且只在自己仍是当前 wrapper 时还原，不会覆盖别人装的更新 wrapper。
 - **面板锚定用像素算，不用 CSS 百分比**：`panelAnchor(rect, viewport)` 宽上限 400、高上限 600，上方空间不足 320 就翻到下方，左右夹紧、最小宽 240，并且不再保留 120px 高度下限（那只会在小视口把面板顶出屏幕）。短面板靠 `data-compact` 切到中段滚动；窗口 resize 时重算。
 - **不要再把档位放回 `display:grid; gridTemplateColumns:'16px auto'`**。0.2.1 的 bug 就是它：第三个子元素（说明文字）被自动排进 16px 宽的 radio 列，一个字一行。0.3.0 改成 `.sp-segments` 里的三个等宽 `label`，说明单独一行；面板样式全部在 `PANEL_CSS`，组件只挂 class，不再写内联样式对象，也不再给 token 留字面色回退。
+- **词库只影响显示**：`skills-zh.json` 按原名精确匹配，勾选、React key、保存和计数仍用原始 `{name, description}`；没覆盖的技能回退原名与原描述。分组用词库里的 `group` 精确判定，`SYSTEM_PREFIXES` 首版为空（`dsh-doc` 面向用户，ACL 诊断没有前缀），前缀只作为兜底。折叠开关只改浏览器 state，不发 PUT，`inert` 负责把收起的行移出 Tab 序。
 - **`private: true`** 挡着 npm 发布，是有意的。要发布再单独决定，别顺手删。
 - **`engines.dsh` 是 `>=0.2.0-rc.1`**，DSH 版本不满足会挡安装。
 
@@ -127,7 +128,8 @@
 | fail-open 只在异常时发生 | 逻辑通过 | `test.mjs` |
 | HTTP 400/404/405/413/415、GET 不创建冻结、PUT 落盘 | 逻辑通过 | `route-test.mjs` |
 | chip 注册进 `conversation.input.left`、生成物不漂移 | 逻辑通过 | `client-test.mjs`、`build-client --check` |
-| 面板布局（档位横排、不溢出、两种滚动模式） | 本地 headless 量过几何 | `.dsh-preview/panel-{wide,narrow,dark}.png` |
+| 面板布局（档位横排、不溢出、两种滚动模式） | 本地 headless 量过几何 | `.dsh-preview/panel-{wide,open,narrow,dark}.png` |
+| 中文展示、分组折叠、`inert`、单滚动区 | 本地 headless 量过几何 + 逻辑测试 | `client-test.mjs`、`.dsh-preview` |
 | 打包后入口全部可 import | 通过 | `pack-check.mjs`（14 个文件） |
 | 真实页面：chip 显示、搜索、勾选、键盘、保存反馈、锁定提示 | **未验证** | 无浏览器控制权 |
 | Host 冷启动后首读、并发读写 | **未验证** | — |
@@ -142,7 +144,7 @@
 1. 让用户刷新页面核验。旧样式按 Ctrl+Shift+R，仍是旧的就重启 DSH 再刷新。本机没有 `pnpm run dev:web` 监听，客户端改动不会热更新，只能重建产物后刷新。
 2. 走一遍人工清单（见第 10 节），把结果写回这份文件。不要凭推测把「未验证」改成「通过」。
 3. 确认 CI 首跑是否绿。`smoke.mjs` 和 `pack-check.mjs` 依赖本机 DSH 与 schemastery，所以没进 `test:ci`。
-4. 可选，需要用户点头才做：打 `v0.3.0` tag 和 GitHub Release、补仓库 description/topics、决定要不要去掉 `private` 发布到 npm。
+4. 可选，需要用户点头才做：打 `v0.4.0` tag 和 GitHub Release、补仓库 description/topics、决定要不要去掉 `private` 发布到 npm。
 
 ---
 
@@ -201,5 +203,8 @@
 - 怎么回滚。
 
 只有界面可达、首发前能配置、目录隔离有证据，才能说这个功能做完了。缺任何一项，按实际状态说明。
+
+
+
 
 

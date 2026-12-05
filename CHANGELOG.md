@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Show a Chinese short name plus the original skill name and a one-line summary in the panel, driven by `skills-zh.json`. The dictionary is a build input embedded into `client.js`; it never changes which skills are described.
+- Group skills into always-visible extension skills and a collapsible low-level group. Exact groups in the dictionary win over the (empty) prefix list; unknown skills stay user-facing.
+- Search now matches the Chinese title, summary, aliases, original name and original description, including rows inside the collapsed group.
+- Keep the collapsed group out of the tab order with `inert` and announce how many low-level skills match while it is closed.
+
 ## 0.3.0
 
 - Rebuild the panel on a namespaced stylesheet (`PANEL_CSS`) mounted with the panel: segmented level control, fixed header and footer, list-only scrolling, and a compact mode for short windows.

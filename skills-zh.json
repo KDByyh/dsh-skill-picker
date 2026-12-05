@@ -1,0 +1,102 @@
+{
+  "mma-contest-orchestrator": {
+    "titleZh": "数学建模竞赛主控",
+    "summaryZh": "从选题、建模、求解到论文与评审的竞赛全流程。",
+    "aliases": ["数学建模", "竞赛", "美赛", "国赛"]
+  },
+  "mma-story": {
+    "titleZh": "网文写作工具箱",
+    "summaryZh": "按需求路由到写作、拆解、审稿等网文技能。",
+    "aliases": ["小说", "网文", "写作"]
+  },
+  "office": {
+    "titleZh": "办公文档处理",
+    "summaryZh": "创建或编辑 Word、Excel、PPT，并查看 PDF。",
+    "aliases": ["表格", "幻灯片", "文档", "PDF"],
+    "group": "extension"
+  },
+  "ppt-master": {
+    "titleZh": "演示文稿制作",
+    "summaryZh": "生成可编辑的 PPTX，或重建、美化现有幻灯片。",
+    "aliases": ["PPT", "幻灯片", "课件"],
+    "group": "extension"
+  },
+  "dsh-doc": {
+    "titleZh": "DSH 使用与插件文档",
+    "summaryZh": "查询 DSH 功能、设置和插件开发文档。",
+    "aliases": ["插件", "文档", "harness"],
+    "group": "extension"
+  },
+  "mma-web-access": {
+    "titleZh": "联网与网页操作",
+    "summaryZh": "搜索、抓取网页，处理需要登录的站点。",
+    "aliases": ["搜索", "抓取", "登录", "浏览器"],
+    "group": "extension"
+  },
+  "humanizer": {
+    "titleZh": "写作去 AI 腔",
+    "summaryZh": "改写文本，去掉模板腔和 AI 写作痕迹。",
+    "aliases": ["去AI味", "改写", "润色"],
+    "group": "extension"
+  },
+  "video-notes": {
+    "titleZh": "视频笔记",
+    "summaryZh": "把视频链接转成带关键截图的 Markdown 总结。",
+    "aliases": ["视频总结", "BV", "b站"],
+    "group": "extension"
+  },
+  "grill-me": {
+    "titleZh": "方案拷问",
+    "summaryZh": "连环追问，把方案里没想清的分支问明白。",
+    "aliases": ["拷问", "追问", "压力测试"],
+    "group": "extension"
+  },
+  "mmz-workflow-orchestrator": {
+    "titleZh": "建模工作流编排",
+    "summaryZh": "检查建模工作区状态，判断阶段并给出下一步动作。",
+    "aliases": ["建模流程", "进度", "下一步"],
+    "group": "extension"
+  },
+  "diagnose-windows-sandbox-acl": {
+    "titleZh": "Windows 沙箱权限诊断",
+    "summaryZh": "排查目录读写失败是否由 Windows 文件权限引起。",
+    "aliases": ["ACL", "权限不足", "拒绝访问"],
+    "group": "system"
+  },
+  "mma-skill-audit-cleanup": {
+    "titleZh": "技能库审计清理",
+    "summaryZh": "按真实使用记录盘点技能，产出归档与清理建议。",
+    "aliases": ["技能清理", "技能盘点", "技能太多"],
+    "group": "system"
+  },
+  "office-docx": {
+    "titleZh": "Word 文档",
+    "summaryZh": "生成或修改 docx 文档，排版正文与标题。",
+    "aliases": ["Word", "docx"],
+    "group": "system"
+  },
+  "office-pptx": {
+    "titleZh": "PPT 演示文稿",
+    "summaryZh": "生成或修改 pptx 幻灯片与版式。",
+    "aliases": ["PPTX", "演示稿"],
+    "group": "system"
+  },
+  "office-xlsx": {
+    "titleZh": "Excel 表格",
+    "summaryZh": "生成或修改 xlsx 表格、公式与图表。",
+    "aliases": ["Excel", "xlsx"],
+    "group": "system"
+  },
+  "mma-story-long-write": {
+    "titleZh": "长篇续写",
+    "summaryZh": "按设定和大纲续写长篇小说章节。",
+    "aliases": ["长篇", "续写"],
+    "group": "system"
+  },
+  "mma-story-long-analyze": {
+    "titleZh": "长篇拆解",
+    "summaryZh": "拆解长篇小说的结构、节奏和人物线。",
+    "aliases": ["拆书", "长篇分析"],
+    "group": "system"
+  }
+}

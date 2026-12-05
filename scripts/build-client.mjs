@@ -27,6 +27,28 @@ const [source, manifestText] = await Promise.all([
 ])
 const manifest = JSON.parse(manifestText)
 
+// The display dictionary is a build input: it ships inside client.js so the
+// browser half needs no extra route or runtime fetch.
+const dictionaryPath = path.join(root, 'skills-zh.json')
+const skillsZh = JSON.parse(await fs.readFile(dictionaryPath, 'utf8'))
+if (!skillsZh || typeof skillsZh !== 'object' || Array.isArray(skillsZh)) {
+  throw new Error('skills-zh.json: expected an object keyed by skill name')
+}
+for (const [name, meta] of Object.entries(skillsZh)) {
+  const object = meta && typeof meta === 'object' && !Array.isArray(meta)
+  if (!name.trim() || !object) {
+    throw new Error(`skills-zh.json: invalid entry for ${name}`)
+  }
+  const text = key => !Object.hasOwn(meta, key) || (typeof meta[key] === 'string' && meta[key].trim() !== '')
+  const aliasesOk = !Object.hasOwn(meta, 'aliases') ||
+    (Array.isArray(meta.aliases) && meta.aliases.every(alias => typeof alias === 'string' && alias.trim() !== ''))
+  const groupOk = !Object.hasOwn(meta, 'group') || ['system', 'extension'].includes(meta.group)
+  if (!text('titleZh') || !text('summaryZh') || !aliasesOk || !groupOk) {
+    throw new Error(`skills-zh.json: invalid entry for ${name}`)
+  }
+}
+const skillsZhLiteral = JSON.stringify(JSON.stringify(skillsZh))
+
 if (/^import\s/m.test(source)) {
   throw new Error('client-entry.mjs must not contain top-level imports; the client bundle is a single script')
 }
@@ -63,6 +85,7 @@ ${body}
           createPortal: ReactDOM !== null && ReactDOM !== undefined && typeof ReactDOM.createPortal === 'function'
             ? ReactDOM.createPortal
             : undefined,
+          skillsZh: JSON.parse(${skillsZhLiteral}),
         })
       },
     }

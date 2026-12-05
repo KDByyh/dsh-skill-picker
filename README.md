@@ -33,6 +33,8 @@
 
 输入栏左侧有一个「技能」chip，显示当前会话目录里真正带描述的技能数，例如 `技能 12/76`。点开可以搜索、切换档位、勾选描述。面板会说明三件事：名字一条不删；未描述的技能仍可按名加载；锁定后的改动只给新会话。
 
+面板按 `skills-zh.json` 显示中文短名、中文摘要和原始技能名，搜索同时匹配中文、原名、原描述和别名。技能分成「扩展功能」和「底层优化」两组，底层默认折叠，展开开关只影响列表显示。词库在构建时嵌入 `client.js`，不参与描述裁剪，也不写入目录偏好或冻结记录。词库没覆盖的技能回退到原名和原描述。
+
 发送首条消息之前即可打开面板并保存。发送首条消息时，目录按当时的选择构建。打开面板、读取状态、保存偏好都不会触发锁定。
 
 ## 锁定与按目录保存
@@ -56,7 +58,7 @@
 
 ## 安装与回滚
 
-本包版本为 `0.3.0`。通过 DSH 的「插件 → 添加插件」选择这个目录的绝对路径安装。不要手动改 profile 的 `package.json`，也不要把源码复制进 profile 的 `node_modules`。本地目录安装后需要重启 DSH 才会加载新的 Host 和浏览器代码。
+本包版本为 `0.4.0`。通过 DSH 的「插件 → 添加插件」选择这个目录的绝对路径安装。不要手动改 profile 的 `package.json`，也不要把源码复制进 profile 的 `node_modules`。本地目录安装后需要重启 DSH 才会加载新的 Host 和浏览器代码。
 
 本地 link 安装不会把 peerDependency 自动装进这个目录。当前开发目录用 `node_modules\@deepseek-ai\schemastery` junction 指向 profile 里的同名包，Host 才能解析 `@deepseek-ai/schemastery`。删掉这个 junction 后，已安装的插件会在加载时找不到依赖。
 
@@ -92,4 +94,5 @@ $node = 'C:\Users\20475\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\
 ## 许可证
 
 MIT，见 [LICENSE](LICENSE)。
+
 

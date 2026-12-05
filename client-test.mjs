@@ -12,11 +12,13 @@ import {
   LEVELS,
   PANEL_CSS,
   SLOT,
+  SYSTEM_PREFIXES,
   TEXT,
   describedCount,
   effectiveSelection,
   estimateChars,
   estimateTokens,
+  findSkillGroups,
   normalizePreference,
   normalizeState,
   panelAnchor,
@@ -76,6 +78,43 @@ assert.equal(describedCount(skills, { level: 'names', described: ['a'] }), 0)
 assert.deepEqual(effectiveSelection({ level: 'entry', described: [] }, { level: 'names', described: [] }), { level: 'names', described: [] })
 assert.deepEqual(effectiveSelection({ level: 'entry', described: [] }, null), { level: 'entry', described: [] })
 ok('the chip counts only selected skills that still have a description')
+
+// Display dictionary: exact groups win, unknown skills stay user-facing, and a
+// query reaches the Chinese title, the alias and the collapsed group.
+const zh = {
+  office: { titleZh: '办公文档处理', summaryZh: '创建或编辑文档', aliases: ['表格'], group: 'extension' },
+  'dsh-doc': { titleZh: 'DSH 文档', group: 'extension' },
+  'diagnose-windows-sandbox-acl': { titleZh: '权限诊断', aliases: ['权限不足'], group: 'system' },
+}
+const roster = [
+  { name: 'office', description: 'Create or edit Office files' },
+  { name: 'dsh-doc', description: 'DSH docs' },
+  { name: 'diagnose-windows-sandbox-acl', description: 'ACL repair' },
+  { name: 'unknown-skill', description: 'Something else' },
+  { name: 'dsh-internal', description: 'internal helper' },
+]
+const baseGroups = findSkillGroups(roster, '', zh)
+assert.deepEqual(baseGroups.extension.map(row => row.skill.name), ['office', 'dsh-doc', 'unknown-skill', 'dsh-internal'])
+assert.deepEqual(baseGroups.system.map(row => row.skill.name), ['diagnose-windows-sandbox-acl'])
+assert.equal(baseGroups.systemTotal, 1)
+assert.equal(baseGroups.searching, false)
+assert.deepEqual(SYSTEM_PREFIXES, [])
+assert.deepEqual(
+  findSkillGroups(roster, '', zh, ['dsh-']).system.map(row => row.skill.name),
+  ['diagnose-windows-sandbox-acl', 'dsh-internal'],
+  'an exact group overrides a matching prefix',
+)
+assert.deepEqual(findSkillGroups(roster, '表格', zh).extension.map(row => row.skill.name), ['office'])
+assert.deepEqual(findSkillGroups(roster, '权限不足', zh).system.map(row => row.skill.name), ['diagnose-windows-sandbox-acl'])
+assert.equal(findSkillGroups(roster, 'ＡＣＬ', zh).system.length, 1)
+const onlySystem = findSkillGroups(roster, 'ACL', zh)
+assert.equal(onlySystem.extension.length, 0)
+assert.equal(onlySystem.system.length, 1)
+assert.equal(onlySystem.systemTotal, 1)
+assert.equal(onlySystem.searching, true)
+assert.deepEqual(findSkillGroups(roster, 'something else', zh).extension.map(row => row.skill.name), ['unknown-skill'])
+assert.equal(findSkillGroups(roster, 'zzz', zh).extension.length + findSkillGroups(roster, 'zzz', zh).system.length, 0)
+ok('the display dictionary groups skills and widens search without touching the selection')
 
 // Popover placement: above while there is room, below when the chip is high on
 // the page, and never taller than the side it takes.
