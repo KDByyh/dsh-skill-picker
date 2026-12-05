@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Skill catalog picker",
+    "description": "Choose which skill descriptions appear in a session catalog while keeping every skill name. Preferences are remembered per working directory."
+  }
+}

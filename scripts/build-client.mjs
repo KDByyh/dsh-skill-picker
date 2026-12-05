@@ -1,0 +1,98 @@
+/**
+ * Build `client.js` from `client-entry.mjs`, or verify that the checked-in
+ * artifact is current.
+ *
+ * The browser module table loads classic scripts that call
+ * `window.__ModuleLoader__.load({ id, factory })`; it cannot import an ES
+ * module. The build therefore strips the top-level `export` keywords and wraps
+ * the body in the lazy factory. Nothing else is transformed.
+ *
+ *   node scripts/build-client.mjs
+ *   node scripts/build-client.mjs --check
+ */
+
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const sourcePath = path.join(root, 'client-entry.mjs')
+const outputPath = path.join(root, 'client.js')
+const manifestPath = path.join(root, 'package.json')
+const check = process.argv.includes('--check')
+
+const [source, manifestText] = await Promise.all([
+  fs.readFile(sourcePath, 'utf8'),
+  fs.readFile(manifestPath, 'utf8'),
+])
+const manifest = JSON.parse(manifestText)
+
+if (/^import\s/m.test(source)) {
+  throw new Error('client-entry.mjs must not contain top-level imports; the client bundle is a single script')
+}
+if (/^export\s+default\s/m.test(source)) {
+  throw new Error('client-entry.mjs must not contain a default export')
+}
+
+/** Strip only line-leading `export ` keywords; identifiers and comments stay untouched. */
+const body = source.replace(/^export\s+/gm, '')
+
+const banner = [
+  '/**',
+  ' * GENERATED FILE — do not edit.',
+  ' *',
+  ' * Source: client-entry.mjs (the canonical implementation).',
+  ' * Regenerate: node scripts/build-client.mjs',
+  ' */',
+].join('\n')
+
+const output = `${banner}
+window.__ModuleLoader__.load({
+  id: ${JSON.stringify(manifest.name)},
+  factory(require) {
+    const React = require('react')
+    let ReactDOM
+    try { ReactDOM = require('react-dom') } catch { ReactDOM = undefined }
+
+${body}
+
+    return {
+      inject: ['slots'],
+      apply(ctx) {
+        registerClient(ctx, React, {
+          createPortal: ReactDOM !== null && ReactDOM !== undefined && typeof ReactDOM.createPortal === 'function'
+            ? ReactDOM.createPortal
+            : undefined,
+        })
+      },
+    }
+  },
+})
+`
+
+let current = null
+try {
+  current = await fs.readFile(outputPath, 'utf8')
+} catch (error) {
+  if (error?.code !== 'ENOENT') throw error
+}
+
+if (check) {
+  if (current === null) {
+    console.error('client.js is missing; run: node scripts/build-client.mjs')
+    process.exit(1)
+  }
+  if (current !== output) {
+    const expected = output.split('\n')
+    const actual = current.split('\n')
+    const index = expected.findIndex((line, position) => line !== actual[position])
+    console.error(`client.js is out of date at line ${index + 1}; run: node scripts/build-client.mjs`)
+    console.error(`expected: ${JSON.stringify(expected[index] ?? '<eof>')}`)
+    console.error(`actual:   ${JSON.stringify(actual[index] ?? '<eof>')}`)
+    process.exit(1)
+  }
+  console.log('client.js is up to date')
+} else {
+  await fs.writeFile(outputPath, output, 'utf8')
+  console.log(`wrote ${path.relative(root, outputPath)}`)
+}

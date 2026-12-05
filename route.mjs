@@ -11,10 +11,14 @@
  * while that Session has not built one. Reading state never freezes: only
  * `snapshot()` does, because only catalog publication costs durable history.
  *
+ * The route waits for the store's one load before reading or writing, so a
+ * request that lands during Host startup cannot answer from the empty initial
+ * state and then overwrite the real file with it.
+ *
  * @module route
  */
 
-import path from 'node:path'
+import { canonicalCwd } from './cwd.mjs'
 import { LEVELS, isLevel, normalizeSelection } from './store.mjs'
 
 /** Exact pathname the route is registered for. */
@@ -23,21 +27,15 @@ export const ROUTE_PATH = '/dsh-skill-picker/state'
 /** Body cap for a PUT; a selection is a few kilobytes at most. */
 export const MAX_BODY_BYTES = 64 * 1024
 
-const MAX_CWD_LENGTH = 4096
 const MAX_SESSION_ID_LENGTH = 200
 
 /**
  * Normalize a working-directory key.
  * @param raw - query value as received.
- * @returns the resolved absolute path without a trailing separator, or undefined when unusable.
+ * @returns the shared canonical key, or undefined when unusable.
  */
 export function normalizeCwd(raw) {
-  if (typeof raw !== 'string') return undefined
-  const value = raw.trim()
-  if (value.length === 0 || value.length > MAX_CWD_LENGTH) return undefined
-  if (!path.isAbsolute(value)) return undefined
-  const resolved = path.resolve(value)
-  return resolved.length > 3 ? resolved.replace(/[\\/]+$/, '') : resolved
+  return canonicalCwd(raw)
 }
 
 /**
@@ -75,7 +73,8 @@ async function stateBody({ store, listSkills, cwd, sessionId, defaultSelection }
     if (typeof skill.name !== 'string' || skill.name.length === 0) continue
     rows.push({ name: skill.name, description: typeof skill.description === 'string' ? skill.description : '' })
   }
-  const preference = store.preference(cwd, defaultSelection)
+  const fallback = typeof defaultSelection === 'function' ? defaultSelection() : defaultSelection
+  const preference = store.preference(cwd, fallback)
   const frozen = sessionId === undefined ? undefined : store.frozen(sessionId)
   return json(200, {
     skills: rows,
@@ -86,13 +85,16 @@ async function stateBody({ store, listSkills, cwd, sessionId, defaultSelection }
 
 /**
  * Create the route handler.
- * @param options - `store` (durable state), `listSkills(cwd, sessionId)` (installed skills), `defaultSelection` (fallback for a directory with no stored preference).
+ * @param options - `store` (durable state), `listSkills(cwd, sessionId)` (installed skills), `defaultSelection()` (fresh fallback for an unconfigured directory), `ready` (store load promise).
  * @returns an object with the registered `path` and a `handle(request)` returning `{ status, headers, body }`.
  */
 export function createStateRoute(options) {
-  const { store, listSkills, defaultSelection } = options
+  const { store, listSkills, defaultSelection, ready = Promise.resolve() } = options
   if (typeof store?.preference !== 'function') throw new TypeError('skill-picker route requires a store')
   if (typeof listSkills !== 'function') throw new TypeError('skill-picker route requires listSkills')
+  if (typeof defaultSelection !== 'function' && (defaultSelection === null || typeof defaultSelection !== 'object')) {
+    throw new TypeError('skill-picker route requires a defaultSelection function or selection')
+  }
 
   /**
    * @param request - `{ method, url, headers, body }`; `body` is the raw request text for PUT.
@@ -109,6 +111,14 @@ export function createStateRoute(options) {
       return json(400, { error: 'malformed request target' })
     }
     if (url.pathname !== ROUTE_PATH) return json(404, { error: 'not found' })
+    if (method !== 'GET' && method !== 'PUT') {
+      return json(405, { error: 'method not allowed' }, { allow: 'GET, PUT' })
+    }
+
+    // The Host may still be reading state.json when the first panel request
+    // arrives. Reading before that finishes would return defaults and let a
+    // following PUT replace a real file with them.
+    await ready
 
     const cwd = normalizeCwd(url.searchParams.get('cwd'))
     if (cwd === undefined) return json(400, { error: 'cwd must be an absolute path' })
@@ -116,10 +126,6 @@ export function createStateRoute(options) {
 
     if (method === 'GET') {
       return stateBody({ store, listSkills, cwd, sessionId, defaultSelection })
-    }
-
-    if (method !== 'PUT') {
-      return json(405, { error: 'method not allowed' }, { allow: 'GET, PUT' })
     }
 
     const contentType = typeof headers['content-type'] === 'string' ? headers['content-type'].toLowerCase() : ''

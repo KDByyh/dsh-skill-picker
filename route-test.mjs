@@ -10,6 +10,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 import { createSkillStore, normalizeSelection } from './store.mjs'
+import { canonicalCwd } from './cwd.mjs'
 import { createStateRoute, normalizeCwd, ROUTE_PATH } from './route.mjs'
 import { shapeSkills } from './shape.mjs'
 
@@ -24,7 +25,7 @@ const SKILLS = [
   { name: 'mma-story', description: 'novel toolbox' },
   { name: 'mma-pyomo', description: 'optimization' },
 ]
-/** A realistic clock: retention pruning compares against it, so a 1970 timestamp would look expired. */
+/** A realistic clock: retention no longer prunes by time, but records still carry timestamps. */
 const FIXED_NOW = Date.UTC(2026, 5, 1, 12)
 const clock = () => FIXED_NOW
 const DAY = 24 * 60 * 60 * 1000
@@ -66,7 +67,8 @@ const url = ({ cwd = CWD, sessionId } = {}) =>
 }
 
 {
-  // Retention: a stale freeze is dropped on load, a fresh one kept.
+  // The store used to prune freezes after 30 days. That silently let an old
+  // conversation publish a second replacement catalog, so old records now stay.
   const file = tempFile()
   const store = createSkillStore({ file, now: clock })
   await store.load()
@@ -78,14 +80,34 @@ const url = ({ cwd = CWD, sessionId } = {}) =>
   const reloaded = createSkillStore({ file, now: clock })
   await reloaded.load()
   assert.equal(reloaded.frozen('fresh').level, 'entry')
-  assert.equal(reloaded.frozen('stale'), undefined)
-  ok('freezes older than the retention window are pruned')
+  assert.equal(reloaded.frozen('stale').level, 'entry')
+  ok('freezes older than 30 days are retained')
+}
+
+{
+  // A state file written with another spelling is adopted under the canonical key.
+  const file = tempFile()
+  const store = createSkillStore({ file, now: clock })
+  await store.load()
+  store.setPreference(CWD, { level: 'names', described: [] })
+  await store.flush()
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8'))
+  const oldKey = Object.keys(raw.preferences)[0]
+  raw.preferences['C:/work/alpha/'] = raw.preferences[oldKey]
+  delete raw.preferences[oldKey]
+  raw.freezes.s1 = { level: 'entry', described: [], cwd: 'C:/work/alpha/', frozenAt: FIXED_NOW }
+  fs.writeFileSync(file, JSON.stringify(raw))
+  const reopened = createSkillStore({ file, now: clock })
+  await reopened.load()
+  assert.deepEqual(reopened.preference('c:\\work\\alpha', DEFAULTS), { level: 'names', described: [] })
+  assert.equal(reopened.freezeRecord('s1').cwd, canonicalCwd(CWD))
+  ok('stored spellings are adopted under one canonical cwd key')
 }
 
 assert.deepEqual(normalizeSelection({ level: 'bogus' }, { level: 'entry', described: [] }), { level: 'entry', described: [] })
 assert.equal(normalizeCwd('relative/path'), undefined)
 assert.equal(normalizeCwd(''), undefined)
-assert.equal(normalizeCwd('C:/work/alpha/'), path.resolve('C:/work/alpha'))
+assert.equal(normalizeCwd('C:/work/alpha/'), canonicalCwd('C:/work/alpha'))
 ok('input normalization rejects relative cwd and unknown levels')
 
 // ---------------------------------------------------------------- route ----
@@ -94,7 +116,7 @@ ok('input normalization rejects relative cwd and unknown levels')
   await store.load()
   const route = createStateRoute({
     store,
-    defaultSelection: DEFAULTS,
+    defaultSelection: () => DEFAULTS,
     listSkills: async () => SKILLS,
   })
 
@@ -107,13 +129,11 @@ ok('input normalization rejects relative cwd and unknown levels')
 
   // The point of the split: merely opening the picker must not freeze anything,
   // because a freeze forces the catalog to stay at that selection.
-  let frozenByGet = false
   const spy = createSkillStore({ file: tempFile() })
   await spy.load()
-  const spyRoute = createStateRoute({ store: spy, defaultSelection: DEFAULTS, listSkills: async () => SKILLS })
+  const spyRoute = createStateRoute({ store: spy, defaultSelection: () => DEFAULTS, listSkills: async () => SKILLS })
   await spyRoute.handle({ method: 'GET', url: url({ sessionId: 's1' }), headers: {} })
-  frozenByGet = spy.frozen('s1') !== undefined
-  assert.equal(frozenByGet, false)
+  assert.equal(spy.frozen('s1'), undefined)
   ok('GET never freezes a Session')
 
   const put = await route.handle({
@@ -125,19 +145,29 @@ ok('input normalization rejects relative cwd and unknown levels')
   assert.equal(put.status, 200)
   assert.deepEqual(put.body.preference, { level: 'names', described: [] })
   assert.equal(put.body.locked, null)
-  ok('PUT stores the directory preference and still reports no lock')
+  assert.equal(store.frozen('s1'), undefined)
+  ok('PUT stores the directory preference, reports no lock, and does not freeze')
 
   const other = await route.handle({ method: 'GET', url: url({ cwd: OTHER_CWD }), headers: {} })
   assert.deepEqual(other.body.preference, DEFAULTS)
   ok('another directory keeps its own preference')
 
-  // Now freeze s1 the way catalog publication does, and check the route reports it.
+  // A PUT after the Session was frozen edits the next Session, not the lock.
   store.freeze('s1', { level: 'entry', described: ['mma-pyomo'] }, CWD)
   const locked = await route.handle({ method: 'GET', url: url({ sessionId: 's1' }), headers: {} })
   assert.deepEqual(locked.body.locked, { level: 'entry', described: ['mma-pyomo'] })
   const unlocked = await route.handle({ method: 'GET', url: url({ sessionId: 's2' }), headers: {} })
   assert.equal(unlocked.body.locked, null)
-  ok('locked reports exactly the frozen Session selection')
+  const editLocked = await route.handle({
+    method: 'PUT',
+    url: url({ sessionId: 's1' }),
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ level: 'full', described: [] }),
+  })
+  assert.equal(editLocked.status, 200)
+  assert.deepEqual(editLocked.body.preference, { level: 'full', described: [] })
+  assert.deepEqual(editLocked.body.locked, { level: 'entry', described: ['mma-pyomo'] })
+  ok('locked reports exactly the frozen Session selection and PUT leaves it alone')
 
   const badLevel = await route.handle({
     method: 'PUT', url: url(), headers: { 'content-type': 'application/json' },
@@ -153,11 +183,13 @@ ok('input normalization rejects relative cwd and unknown levels')
   const badMethod = await route.handle({ method: 'DELETE', url: url(), headers: {} })
   assert.equal(badMethod.status, 405)
   assert.equal(badMethod.headers.allow, 'GET, PUT')
+  const badMethodNoCwd = await route.handle({ method: 'DELETE', url: ROUTE_PATH, headers: {} })
+  assert.equal(badMethodNoCwd.status, 405)
   const noCwd = await route.handle({ method: 'GET', url: ROUTE_PATH, headers: {} })
   assert.equal(noCwd.status, 400)
   const relative = await route.handle({ method: 'GET', url: `${ROUTE_PATH}?cwd=relative`, headers: {} })
   assert.equal(relative.status, 400)
-  ok('route rejects bad level, JSON, content type, method, and cwd')
+  ok('route rejects bad level, JSON, content type, method (before cwd), and cwd')
 
   const tooBig = await route.handle({
     method: 'PUT', url: url(), headers: { 'content-type': 'application/json' },
@@ -171,13 +203,75 @@ ok('input normalization rejects relative cwd and unknown levels')
   ok('the handler answers 404 outside its exact path')
 }
 
+// The fallback is read on every request, so a Config edit is visible without a restart.
+{
+  let fallback = DEFAULTS
+  const store = createSkillStore({ file: tempFile() })
+  await store.load()
+  const route = createStateRoute({
+    store,
+    defaultSelection: () => fallback,
+    listSkills: async () => SKILLS,
+  })
+  const first = await route.handle({ method: 'GET', url: url(), headers: {} })
+  assert.deepEqual(first.body.preference, DEFAULTS)
+  fallback = { level: 'names', described: ['mma-pyomo'] }
+  const second = await route.handle({ method: 'GET', url: url(), headers: {} })
+  assert.deepEqual(second.body.preference, fallback)
+  ok('defaultSelection is evaluated per request')
+}
+
+// A cold-start GET must wait for state.json instead of answering from defaults.
+{
+  const file = tempFile()
+  const seed = createSkillStore({ file, now: clock })
+  await seed.load()
+  seed.setPreference(CWD, { level: 'names', described: [] })
+  await seed.flush()
+
+  const store = createSkillStore({ file, now: clock })
+  const ready = store.load()
+  const route = createStateRoute({
+    store,
+    ready,
+    defaultSelection: () => DEFAULTS,
+    listSkills: async () => SKILLS,
+  })
+  // Do not await `ready` first: the route itself must.
+  const response = await route.handle({ method: 'GET', url: url(), headers: {} })
+  assert.deepEqual(response.body.preference, { level: 'names', described: [] })
+  ok('the route waits for the store load before reading state')
+}
+
+// One canonical key for the route and the store.
+{
+  const store = createSkillStore({ file: tempFile() })
+  await store.load()
+  const route = createStateRoute({
+    store,
+    defaultSelection: () => DEFAULTS,
+    listSkills: async () => SKILLS,
+  })
+  const put = await route.handle({
+    method: 'PUT',
+    url: url({ cwd: 'C:/work/alpha/' }),
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ level: 'names', described: [] }),
+  })
+  assert.equal(put.status, 200)
+  const get = await route.handle({ method: 'GET', url: url({ cwd: 'c:\\work\\alpha' }), headers: {} })
+  assert.deepEqual(get.body.preference, { level: 'names', described: [] })
+  assert.deepEqual(store.preference(CWD, DEFAULTS), { level: 'names', described: [] })
+  ok('route and store share one cwd key across slash, case, and trailing-separator spellings')
+}
+
 // --------------------------------------------- publication projection ------
 // Faithful copy of the projection `dsh-tool-skill` performs before it renders
 // the catalog: `src/index.ts:226-230` reads `ctx.skills.snapshot(...)`, filters
 // `isModelInvocable`, and `catalogSourceEntries` (:53-61) maps name + a
 // 500-character-capped description; `renderCatalogEntries` (:339-341) renders
 // one `- \`name\`: description` line per entry. Published entries are therefore a
-// pure function of the snapshot we shape — nothing else feeds the catalog.
+// pure function of the snapshot we shape, nothing else feeds the catalog.
 function catalogDescription(value, maxLength) {
   const normalized = value.replaceAll(/\s+/g, ' ').trim()
   return normalized.length <= maxLength ? normalized : `${normalized.slice(0, maxLength - 3)}...`

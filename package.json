@@ -1,21 +1,30 @@
 {
   "name": "dsh-skill-picker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Ration the DSH session skill catalog: keep every skill name, spend descriptions only where they help routing.",
   "type": "module",
   "main": "index.mjs",
   "exports": {
     ".": "./index.mjs",
+    "./client": "./client.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
   },
   "files": [
     "index.mjs",
     "wrap.mjs",
     "shape.mjs",
+    "store.mjs",
+    "route.mjs",
+    "cwd.mjs",
+    "client.js",
     "cordis.patch.yml",
-    "README.md"
+    "README.md",
+    "locale/*.json",
+    "icon.svg"
   ],
   "engines": {
     "node": ">=20",
@@ -25,13 +34,21 @@
     "@deepseek-ai/schemastery": ">=0.1.0"
   },
   "scripts": {
-    "test": "node test.mjs"
+    "test": "node test.mjs && node route-test.mjs && node client-test.mjs && node smoke.mjs && node measure.mjs && node scripts/build-client.mjs --check",
+    "build:client": "node scripts/build-client.mjs",
+    "check:client": "node scripts/build-client.mjs --check",
+    "pack:check": "node scripts/pack-check.mjs"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
-    "runtime": "host"
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
   },
   "license": "MIT"
 }

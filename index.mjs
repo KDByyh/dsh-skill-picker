@@ -1,5 +1,5 @@
 /**
- * dsh-skill-picker — ration the session skill catalog.
+ * dsh-skill-picker: ration the session skill catalog.
  *
  * Wraps `ctx.skills.snapshot` and trims descriptions in the summaries it
  * returns, so the catalog that `dsh-tool-skill` publishes carries every skill
@@ -19,12 +19,13 @@
 import path from 'node:path'
 import { homedir } from 'node:os'
 import z from '@deepseek-ai/schemastery'
+import { canonicalCwd } from './cwd.mjs'
 import { DEFAULT_DESCRIBED } from './shape.mjs'
 import { createSkillStore } from './store.mjs'
 import { createStateRoute, MAX_BODY_BYTES } from './route.mjs'
 import { installSnapshotFilter } from './wrap.mjs'
 
-export const name = 'skill-picker'
+export const name = 'dsh-skill-picker'
 
 /** The registry is required; the browser route is optional (host-only profiles). */
 export const inject = ['skills']
@@ -108,10 +109,13 @@ export function createPlugin(options = {}) {
     const ready = store.load()
 
     /** The selection a directory with no stored preference starts from. */
-    const defaults = () => ({
-      level: value(config.level, 'entry'),
-      described: value(config.described, DEFAULT_DESCRIBED),
-    })
+    const defaults = () => {
+      const described = value(config.described, DEFAULT_DESCRIBED)
+      return {
+        level: value(config.level, 'entry'),
+        described: Array.isArray(described) ? [...described] : [...DEFAULT_DESCRIBED],
+      }
+    }
 
     /**
      * Resolve one Session's selection, freezing it on the first catalog build.
@@ -122,9 +126,12 @@ export function createPlugin(options = {}) {
       await ready
       const existing = store.frozen(sessionId)
       if (existing !== undefined) return existing
-      const selection = store.preference(cwd ?? '', defaults())
-      const frozen = store.freeze(sessionId, selection, cwd ?? '')
-      await store.flush()
+      const key = canonicalCwd(cwd)
+      const selection = store.preference(key, defaults())
+      const frozen = store.freeze(sessionId, selection, key)
+      // freeze() already scheduled the write; wait for that write instead of
+      // scheduling a second one of the same state.
+      await store.whenSettled()
       return frozen
     }
 
@@ -142,20 +149,28 @@ export function createPlugin(options = {}) {
       return
     }
 
-    /** Installed skills for the picker; scoped to the Session's agent preset when it is live. */
+    /**
+     * Installed skills for the picker; scoped to the Session's agent preset when
+     * it is live. `list` is not the wrapped `snapshot`, so descriptions here are
+     * always the raw originals the panel previews and searches.
+     */
     const listSkills = async (cwd, sessionId) => {
       const agents = typeof ctx.get === 'function' ? ctx.get('agents') : undefined
       const agent = typeof sessionId === 'string' && typeof agents?.get === 'function'
         ? agents.get(sessionId)
         : undefined
       const listed = await registry.list(agent === undefined ? { cwd } : { cwd, scope: agent })
-      return (Array.isArray(listed) ? listed : []).map(skill => ({
-        name: skill.name,
-        description: skill.description,
-      }))
+      return (Array.isArray(listed) ? listed : [])
+        .filter(skill => skill !== null && typeof skill === 'object' && skill.invocation?.modelInvocable === true)
+        .map(skill => ({
+          name: skill.name,
+          description: typeof skill.description === 'string' ? skill.description : '',
+        }))
     }
 
-    const route = createStateRoute({ store, listSkills, defaultSelection: defaults() })
+    // `defaultSelection` is a function, not a snapshot: a user who edits Config
+    // between two panel reads must see the same fallback the next freeze uses.
+    const route = createStateRoute({ store, listSkills, defaultSelection: defaults, ready })
 
     // The browser half is optional: a composition without a web server keeps the
     // catalog shaping and simply has no picker surface.

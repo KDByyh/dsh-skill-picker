@@ -5,6 +5,7 @@
  * @module wrap
  */
 
+import { canonicalCwd } from './cwd.mjs'
 import { shapeSkills } from './shape.mjs'
 
 const FULL = { level: 'full', described: [] }
@@ -17,8 +18,15 @@ const FULL = { level: 'full', described: [] }
  * Host restart resumes each conversation from its own frozen selection instead
  * of re-reading the directory preference.
  *
+ * The live call site is `dsh-tool-skill`'s
+ * `ctx.skills.snapshot({ cwd, signal, scope: agent })`. `cwd` is top-level, and
+ * `scope.session.header.cwd` is the same directory stored with the Session;
+ * both are read so a caller that omits the option still keys its preference by
+ * the right directory instead of falling back to one shared default.
+ *
  * Fail-open: if resolving or shaping throws, the unshaped snapshot is returned,
- * which is stock behavior and never breaks a conversation.
+ * which is stock behavior and never breaks a conversation. A resolver that
+ * returns no usable selection is treated the same way.
  *
  * @param registry - object owning `snapshot(options)`; the method is replaced in place.
  * @param options - `resolve({ sessionId, cwd })` returns the frozen selection for a Session, `skipSubagents` decides whether a subagent Session gets an empty catalog.
@@ -37,8 +45,11 @@ export function installSnapshotFilter(registry, options) {
       }
       const sessionId = header?.id
       if (typeof sessionId !== 'string') return snapshot
-      const cwd = typeof input?.cwd === 'string' ? input.cwd : undefined
+      const cwd = canonicalCwd(input?.cwd) ?? canonicalCwd(header?.cwd)
       const selection = await options.resolve({ sessionId, cwd })
+      if (selection === null || typeof selection !== 'object' || typeof selection.level !== 'string') {
+        return snapshot
+      }
       return { ...snapshot, skills: shapeSkills(snapshot.skills, selection.level, selection.described) }
     } catch (error) {
       options.onWarn?.(`skill-picker: catalog left unshaped: ${String(error)}`)

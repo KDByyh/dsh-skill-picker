@@ -1,6 +1,8 @@
 # dsh-skill-picker bundle patch layer.
 #
-# 入口用「锚定在补丁文件旁的相对路径」，避免包名入口被 Loader 按 URL 缓存住旧模块。
+# The row id must equal the package name: the plugin store preflight compares
+# the declared entry id with the package name. Keep the value alone on its line;
+# a trailing comment breaks that preflight's line match.
 - insert:
-    - id: skill-picker
-      name: ./index.mjs
+    - id: dsh-skill-picker
+      name: dsh-skill-picker

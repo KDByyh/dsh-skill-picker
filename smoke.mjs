@@ -12,6 +12,7 @@ import path from 'node:path'
 import { Readable } from 'node:stream'
 
 import { apply, name } from './index.mjs'
+import { canonicalCwd } from './cwd.mjs'
 
 let passed = 0
 const ok = (label) => { passed += 1; console.log('  ok  ' + label) }
@@ -21,25 +22,30 @@ const CWD = path.resolve('C:/work/smoke')
 const skills = [
   { name: 'mma-story', description: 'x'.repeat(30), invocation: { modelInvocable: true, userInvocable: true } },
   { name: 'mma-pyomo', description: 'y'.repeat(30), invocation: { modelInvocable: true, userInvocable: true } },
+  { name: 'human-only', description: 'z'.repeat(30), invocation: { modelInvocable: false, userInvocable: true } },
 ]
 
+const listCalls = []
 const registry = {
-  async list() { return skills },
+  async list(options) { listCalls.push(options); return skills },
   async snapshot() { return { skills, complete: true } },
   originalSnapshot: null,
 }
 registry.originalSnapshot = registry.snapshot
 
+const agent = { id: 'agent-for-s1' }
+const agents = { get: (id) => (id === 's1' ? agent : undefined) }
+
 let registered
 let routeDisposed = false
-let rejectAdmission = false
+let rejectAdmission = null
 const warnings = []
 const disposers = []
 
 const browser = {
   connection: {
     admit() {
-      return rejectAdmission ? { rejection: 401 } : { peer: { principal: 'owner' } }
+      return rejectAdmission === null ? { peer: { principal: 'owner' } } : { rejection: rejectAdmission }
     },
   },
   webServer: {
@@ -54,7 +60,7 @@ const browser = {
 const ctx = {
   skills: registry,
   logger: { warn: (message) => warnings.push(message) },
-  get: (service) => (service === 'agents' ? { get: () => undefined } : undefined),
+  get: (service) => (service === 'agents' ? agents : undefined),
   effect(factory) { disposers.push(factory()) },
   inject(deps, callback) {
     assert.deepEqual(deps, ['webServer', 'connection'])
@@ -71,7 +77,7 @@ const config = {
 
 const { createPlugin } = await import('./index.mjs')
 createPlugin({ stateFile })(ctx, config)
-assert.equal(name, 'skill-picker')
+assert.equal(name, 'dsh-skill-picker')
 assert.equal(typeof registered?.handler, 'function')
 assert.equal(registered.path, '/dsh-skill-picker/state')
 assert.equal(registered.kind, 'exact')
@@ -109,14 +115,16 @@ const readJson = (res) => JSON.parse(res.body)
   assert.deepEqual(body.preference, { level: 'entry', described: ['mma-story'] })
   assert.equal(body.locked, null)
   assert.equal(fs.existsSync(stateFile), false, 'a GET must not write durable state')
-  ok('GET serves skills and preference without freezing or writing')
+  assert.deepEqual(listCalls.at(-1), { cwd: canonicalCwd(CWD), scope: agent })
+  ok('GET serves model-invocable skills and preference without freezing or writing')
 
-  // A request the Host refuses never reaches the route.
-  rejectAdmission = true
-  const denied = response()
-  await registered.handler(request({ url: stateUrl('s1') }), denied)
-  assert.equal(denied.status, 401)
-  rejectAdmission = false
+  for (const status of [401, 403]) {
+    rejectAdmission = status
+    const denied = response()
+    await registered.handler(request({ url: stateUrl('s1') }), denied)
+    assert.equal(denied.status, status)
+  }
+  rejectAdmission = null
   ok('the Host admission rejection is answered before the route runs')
 }
 
@@ -128,8 +136,13 @@ const readJson = (res) => JSON.parse(res.body)
   ok('the first catalog build shapes descriptions by the live preference')
 
   const state = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
-  assert.deepEqual(state.freezes.s1, { level: 'entry', described: ['mma-story'], cwd: CWD, frozenAt: state.freezes.s1.frozenAt })
-  ok('the first catalog build froze the Session and persisted it')
+  assert.deepEqual(state.freezes.s1, {
+    level: 'entry',
+    described: ['mma-story'],
+    cwd: canonicalCwd(CWD),
+    frozenAt: state.freezes.s1.frozenAt,
+  })
+  ok('the first catalog build froze the Session and persisted one canonical cwd')
 
   const res = response()
   await registered.handler(request({ url: stateUrl('s1') }), res)
@@ -150,10 +163,18 @@ const readJson = (res) => JSON.parse(res.body)
   assert.ok(fresh.skills.every(skill => skill.description === ''))
   ok('a new Session picks up the changed preference')
 
+  // The real call site always passes input.cwd; a caller that omits it must
+  // still key the preference by the Session header's directory.
+  const headerOnly = await registry.snapshot({ scope: { session: { header: { id: 's3', cwd: `${CWD}\\` } } } })
+  assert.ok(headerOnly.skills.every(skill => skill.description === ''))
+  const state = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+  assert.equal(state.freezes.s3.cwd, canonicalCwd(CWD))
+  ok('a Session without input.cwd falls back to header.cwd')
+
   const res = response()
   await registered.handler(request({
     method: 'PUT',
-    url: stateUrl('s2'),
+    url: stateUrl('s2b'),
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ level: 'full', described: [] }),
   }), res)
@@ -162,27 +183,35 @@ const readJson = (res) => JSON.parse(res.body)
   assert.deepEqual(body.preference, { level: 'full', described: [] })
   assert.equal(body.locked, null)
   const saved = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
-  assert.deepEqual(saved.preferences[CWD].level, 'full')
-  ok('PUT moves the directory preference and reports no lock for the new Session')
+  assert.deepEqual(saved.preferences[canonicalCwd(CWD)].level, 'full')
+  ok('PUT moves the directory preference and reports no lock for an unbuilt Session')
 }
 
-// Subagent Sessions get no catalog at all.
+// Subagent Sessions get no catalog at all; forks are not subagents.
 {
   const empty = await registry.snapshot({ cwd: CWD, scope: { session: { header: { id: 'child', origin: 'subagent' } } } })
   assert.deepEqual(empty.skills, [])
   assert.equal(empty.complete, true)
-  ok('a subagent Session receives an empty catalog')
-
   const state = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
   assert.equal(state.freezes.child, undefined)
-  ok('a subagent Session is not frozen')
+  ok('a subagent Session receives an empty catalog and is not frozen')
+
+  const fork = await registry.snapshot({
+    cwd: CWD,
+    scope: { session: { header: { id: 'fork', parentSession: 's1' } } },
+  })
+  assert.equal(fork.skills.length, 3)
+  assert.ok(fork.skills.every(skill => skill.description !== ''))
+  const after = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+  assert.equal(after.freezes.fork.level, 'full')
+  ok('a fork with a parentSession and no subagent origin follows the normal path')
 }
 
 // Disposal restores the registry and releases the route.
 {
   for (const dispose of disposers) dispose()
   assert.equal(routeDisposed, true)
-  const restored = await registry.snapshot({ cwd: CWD, scope: { session: { header: { id: 's3' } } } })
+  const restored = await registry.snapshot({ cwd: CWD, scope: { session: { header: { id: 's9' } } } })
   assert.equal(restored.skills[0].description.length, 30, 'restored snapshot is unshaped')
   assert.equal(warnings.length, 0, `no warnings expected, got: ${warnings.join(' | ')}`)
   ok('disposal restores the registry and disposes the route')

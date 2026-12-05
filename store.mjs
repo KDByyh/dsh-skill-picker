@@ -4,9 +4,9 @@
  *
  * Two independent records live in one JSON file:
  *
- * - `preferences` — per working directory: the level and described set the
+ * - `preferences`: for each working directory, the level and described set the
  *   picker shows and the next session in that directory starts with.
- * - `freezes` — per Session: the selection that Session's catalog was first
+ * - `freezes`: per Session: the selection that Session's catalog was first
  *   built with. A freeze is written only when a catalog is actually built for
  *   the model, never when the picker UI merely reads state, because
  *   `dsh-tool-skill` appends a whole replacement catalog to durable history
@@ -14,11 +14,17 @@
  *   conversation would charge the old catalog to every later turn until
  *   compaction.
  *
+ * Retention is count-based only. A time-based sweep used to delete a freeze
+ * after 30 days, which silently let an old conversation build a second
+ * replacement catalog; a freeze is now kept until the count cap evicts the
+ * oldest one. Directory preferences are kept under a separate, larger cap.
+ *
  * @module store
  */
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { canonicalCwd } from './cwd.mjs'
 
 /** On-disk shape version; a mismatched version starts from an empty state. */
 export const STATE_VERSION = 1
@@ -26,9 +32,10 @@ export const STATE_VERSION = 1
 /** Levels accepted by the picker. */
 export const LEVELS = ['full', 'entry', 'names']
 
-const DAY_MS = 24 * 60 * 60 * 1000
-const MAX_FREEZES = 200
-const MAX_PREFERENCES = 200
+/** Oldest records are dropped only when these caps are exceeded. */
+export const MAX_FREEZES = 1000
+export const MAX_PREFERENCES = 500
+
 const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const MAX_DESCRIBED = 300
 
@@ -71,33 +78,44 @@ function copySelection(selection) {
   return { level: selection.level, described: [...selection.described] }
 }
 
+/** Copy a record's selection and optional metadata into a fresh object. */
+function copyRecord(record, timestampKey) {
+  return {
+    level: record.level,
+    described: [...record.described],
+    ...(typeof record.cwd === 'string' ? { cwd: record.cwd } : {}),
+    [timestampKey]: record[timestampKey],
+  }
+}
+
 /**
  * Create the store bound to one file. Nothing is read or written until the
  * caller loads it, which keeps construction synchronous for plugin apply.
- * @param options - `file` (absolute path), `now` (clock, injectable for tests), `maxAgeMs` (record retention).
+ * @param options - `file` (absolute path), `now` (clock, injectable for tests), `onWarn` (diagnostics sink).
  * @returns the store handle.
  */
 export function createSkillStore(options) {
   const file = options.file
   if (typeof file !== 'string' || file.length === 0) throw new TypeError('skill store requires a file path')
   const now = options.now ?? (() => Date.now())
-  const maxAgeMs = options.maxAgeMs ?? 30 * DAY_MS
   const onWarn = options.onWarn ?? (() => {})
 
   let state = emptyState()
+  let loadPromise
   let loaded = false
   /** Serializes writes so two flushes cannot interleave. */
   let queue = Promise.resolve()
 
+  /** Drop the oldest records by count; no record disappears merely because it is old. */
   function prune() {
-    const cutoff = now() - maxAgeMs
     const freezes = Object.entries(state.freezes)
-      .filter(([, record]) => typeof record?.frozenAt === 'number' && record.frozenAt >= cutoff)
+      .filter(([, record]) => typeof record?.frozenAt === 'number')
       .sort((left, right) => right[1].frozenAt - left[1].frozenAt)
       .slice(0, MAX_FREEZES)
     state.freezes = Object.fromEntries(freezes)
+
     const preferences = Object.entries(state.preferences)
-      .filter(([, record]) => typeof record?.updatedAt === 'number' && record.updatedAt >= cutoff)
+      .filter(([, record]) => typeof record?.updatedAt === 'number')
       .sort((left, right) => right[1].updatedAt - left[1].updatedAt)
       .slice(0, MAX_PREFERENCES)
     state.preferences = Object.fromEntries(preferences)
@@ -109,10 +127,12 @@ export function createSkillStore(options) {
     const next = emptyState()
     const preferences = candidate.preferences
     if (preferences !== null && typeof preferences === 'object') {
-      for (const [cwd, record] of Object.entries(preferences)) {
-        if (typeof cwd !== 'string' || cwd.length === 0) continue
+      for (const [rawCwd, record] of Object.entries(preferences)) {
+        if (typeof rawCwd !== 'string' || rawCwd.length === 0) continue
         if (record === null || typeof record !== 'object') continue
         if (typeof record.updatedAt !== 'number') continue
+        const cwd = canonicalCwd(rawCwd)
+        if (cwd === undefined) continue
         const selection = normalizeSelection(record, { level: 'entry', described: [] })
         next.preferences[cwd] = { ...selection, updatedAt: record.updatedAt }
       }
@@ -124,9 +144,10 @@ export function createSkillStore(options) {
         if (record === null || typeof record !== 'object') continue
         if (typeof record.frozenAt !== 'number') continue
         const selection = normalizeSelection(record, { level: 'entry', described: [] })
+        const cwd = canonicalCwd(record.cwd)
         next.freezes[sessionId] = {
           ...selection,
-          ...(typeof record.cwd === 'string' ? { cwd: record.cwd } : {}),
+          ...(cwd === undefined ? {} : { cwd }),
           frozenAt: record.frozenAt,
         }
       }
@@ -158,19 +179,23 @@ export function createSkillStore(options) {
      * JSON starts from an empty state instead of failing the plugin.
      * @returns whether an existing file was adopted.
      */
-    async load() {
-      if (loaded) return true
-      loaded = true
-      try {
-        const text = await fs.promises.readFile(file, 'utf8')
-        state = adopt(JSON.parse(text))
-        prune()
-        return true
-      } catch (error) {
-        if (error?.code !== 'ENOENT') onWarn(`skill-picker: ignoring unreadable state at ${file}: ${String(error)}`)
-        state = emptyState()
-        return false
-      }
+    load() {
+      if (loadPromise !== undefined) return loadPromise
+      loadPromise = (async () => {
+        try {
+          const text = await fs.promises.readFile(file, 'utf8')
+          state = adopt(JSON.parse(text))
+          prune()
+          return true
+        } catch (error) {
+          if (error?.code !== 'ENOENT') onWarn(`skill-picker: ignoring unreadable state at ${file}: ${String(error)}`)
+          state = emptyState()
+          return false
+        } finally {
+          loaded = true
+        }
+      })()
+      return loadPromise
     },
 
     /**
@@ -180,8 +205,8 @@ export function createSkillStore(options) {
      * @returns the stored or fallback selection, copied.
      */
     preference(cwd, fallback) {
-      const key = typeof cwd === 'string' ? cwd : ''
-      const record = key.length > 0 ? state.preferences[key] : undefined
+      const key = canonicalCwd(cwd)
+      const record = key === undefined ? undefined : state.preferences[key]
       if (record === undefined) return copySelection(fallback)
       return { level: record.level, described: [...record.described] }
     },
@@ -193,8 +218,8 @@ export function createSkillStore(options) {
      * @returns the stored selection, copied, or undefined for an unusable key.
      */
     setPreference(cwd, selection) {
-      const key = typeof cwd === 'string' ? cwd.trim() : ''
-      if (key.length === 0) return undefined
+      const key = canonicalCwd(cwd)
+      if (key === undefined) return undefined
       const normalized = normalizeSelection(selection, { level: 'entry', described: [] })
       state.preferences[key] = { ...normalized, updatedAt: now() }
       prune()
@@ -227,9 +252,10 @@ export function createSkillStore(options) {
       const existing = state.freezes[key]
       if (existing !== undefined) return { level: existing.level, described: [...existing.described] }
       const normalized = normalizeSelection(selection, { level: 'entry', described: [] })
+      const canonical = canonicalCwd(cwd)
       state.freezes[key] = {
         ...normalized,
-        ...(typeof cwd === 'string' && cwd.length > 0 ? { cwd } : {}),
+        ...(canonical === undefined ? {} : { cwd: canonical }),
         frozenAt: now(),
       }
       prune()
@@ -242,9 +268,27 @@ export function createSkillStore(options) {
       return schedule()
     },
 
+    /** Wait for writes already scheduled, without scheduling another one. */
+    whenSettled() {
+      return queue
+    },
+
     /** Snapshot of the raw state, for tests and diagnostics. */
     inspect() {
       return JSON.parse(JSON.stringify(state))
+    },
+
+    /** Diagnostic copy of one preference record, including its timestamp. */
+    preferenceRecord(cwd) {
+      const key = canonicalCwd(cwd)
+      const record = key === undefined ? undefined : state.preferences[key]
+      return record === undefined ? undefined : copyRecord(record, 'updatedAt')
+    },
+
+    /** Diagnostic copy of one freeze record, including its cwd and timestamp. */
+    freezeRecord(sessionId) {
+      const record = typeof sessionId === 'string' ? state.freezes[sessionId] : undefined
+      return record === undefined ? undefined : copyRecord(record, 'frozenAt')
     },
   }
 

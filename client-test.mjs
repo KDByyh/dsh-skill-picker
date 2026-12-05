@@ -1,0 +1,115 @@
+/**
+ * Plain-node tests for the browser half: pure state helpers plus a fake
+ * `window.__ModuleLoader__` that captures the generated bundle and exercises
+ * its Slot registration without a DOM.
+ *
+ *   node client-test.mjs
+ */
+import assert from 'node:assert/strict'
+
+import {
+  ENTRY_ID,
+  LEVELS,
+  SLOT,
+  TEXT,
+  describedCount,
+  effectiveSelection,
+  estimateChars,
+  estimateTokens,
+  normalizePreference,
+  normalizeState,
+  setDescribed,
+  stateUrl,
+} from './client-entry.mjs'
+
+let passed = 0
+const ok = (label) => { passed += 1; console.log('  ok  ' + label) }
+
+assert.deepEqual(LEVELS, ['full', 'entry', 'names'])
+assert.equal(SLOT, 'conversation.input.left')
+assert.equal(ENTRY_ID, 'skill-picker')
+ok('static contract constants match the Host')
+
+const base = 'http://127.0.0.1:60680/'
+assert.equal(
+  stateUrl(base, 'C:\\工作 目录\\项目', 's1'),
+  'http://127.0.0.1:60680/dsh-skill-picker/state?cwd=C%3A%5C%E5%B7%A5%E4%BD%9C+%E7%9B%AE%E5%BD%95%5C%E9%A1%B9%E7%9B%AE&sessionId=s1',
+)
+assert.equal(stateUrl('', undefined, undefined), 'http://localhost/dsh-skill-picker/state')
+ok('stateUrl encodes cwd and session id and keeps a usable default origin')
+
+assert.deepEqual(normalizePreference({ level: 'everything', described: ['a', 'a', 3] }), { level: 'entry', described: ['a'] })
+assert.deepEqual(normalizePreference(null), { level: 'entry', described: [] })
+assert.deepEqual(setDescribed(['b', 'a'], 'c', true), ['a', 'b', 'c'])
+assert.deepEqual(setDescribed(['b', 'a'], 'a', false), ['b'])
+ok('preferences are normalized and described names toggle deterministically')
+
+const state = normalizeState({
+  skills: [{ name: 'a', description: 'one' }, { name: 'b' }, null, { nope: 1 }],
+  preference: { level: 'entry', described: ['a'] },
+  locked: { level: 'names', described: [] },
+})
+assert.deepEqual(state.skills, [{ name: 'a', description: 'one' }, { name: 'b', description: '' }])
+assert.deepEqual(state.preference, { level: 'entry', described: ['a'] })
+assert.deepEqual(state.locked, { level: 'names', described: [] })
+assert.equal(normalizeState({}).locked, null)
+assert.throws(() => normalizeState(null))
+ok('state payloads drop malformed rows and default missing fields')
+
+const skills = [
+  { name: 'a', description: 'one' },
+  { name: 'b', description: '' },
+  { name: 'c', description: 'three' },
+]
+assert.equal(describedCount(skills, { level: 'full', described: [] }), 2)
+assert.equal(describedCount(skills, { level: 'entry', described: ['a', 'b', 'missing'] }), 1)
+assert.equal(describedCount(skills, { level: 'names', described: ['a'] }), 0)
+assert.deepEqual(effectiveSelection({ level: 'entry', described: [] }, { level: 'names', described: [] }), { level: 'names', described: [] })
+assert.deepEqual(effectiveSelection({ level: 'entry', described: [] }, null), { level: 'entry', described: [] })
+ok('the chip counts only selected skills that still have a description')
+
+assert.equal(estimateChars(skills, 'full', []), (1 + 8 + 3) + (1 + 8) + (1 + 8 + 5))
+assert.equal(estimateChars(skills, 'names', ['a', 'c']), 3 * 9)
+assert.equal(estimateChars(skills, 'entry', ['a']), 3 * 9 + 3)
+assert.equal(estimateTokens(23), 10)
+ok('character and token estimates follow the catalog line framing')
+
+// --- generated bundle -------------------------------------------------------
+let registration
+globalThis.window = {
+  __ModuleLoader__: {
+    load(value) { registration = value },
+  },
+}
+await import('./client.js')
+assert.ok(registration !== undefined, 'client.js must register with the module loader')
+assert.equal(registration.id, 'dsh-skill-picker')
+assert.equal(typeof registration.factory, 'function')
+
+const React = { createElement: () => ({}) }
+const plugin = registration.factory((specifier) => {
+  if (specifier === 'react') return React
+  if (specifier === 'react-dom') return { createPortal: (node) => node }
+  throw new Error(`unexpected require ${specifier}`)
+})
+assert.deepEqual(plugin.inject, ['slots'])
+assert.equal(typeof plugin.apply, 'function')
+
+let registered
+plugin.apply({
+  slots: {
+    inject(owner, callback) {
+      assert.equal(owner, SLOT)
+      callback()
+    },
+    register(options, component) {
+      registered = { options, component }
+      return () => {}
+    },
+  },
+})
+assert.deepEqual(registered.options, { name: SLOT, id: ENTRY_ID, order: 40, label: TEXT.chip })
+assert.equal(typeof registered.component, 'function')
+ok('the generated bundle registers the chip into conversation.input.left')
+
+console.log(`\n${passed} checks passed`)
