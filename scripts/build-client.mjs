@@ -43,7 +43,7 @@ for (const [name, meta] of Object.entries(skillsZh)) {
   const aliasesOk = !Object.hasOwn(meta, 'aliases') ||
     (Array.isArray(meta.aliases) && meta.aliases.every(alias => typeof alias === 'string' && alias.trim() !== ''))
   const groupOk = !Object.hasOwn(meta, 'group') || ['system', 'extension'].includes(meta.group)
-  if (!text('titleZh') || !text('summaryZh') || !aliasesOk || !groupOk) {
+  if (!text('titleZh') || !text('summaryZh') || !text('descriptionZh') || !aliasesOk || !groupOk) {
     throw new Error(`skills-zh.json: invalid entry for ${name}`)
   }
 }

@@ -23,6 +23,7 @@ import {
   normalizeState,
   panelAnchor,
   setDescribed,
+  skillDetails,
   stateUrl,
 } from './client-entry.mjs'
 
@@ -40,6 +41,19 @@ assert.ok(PANEL_CSS.includes("dsh-sp[data-compact='true']"))
 assert.ok(PANEL_CSS.includes('var(--dsw-alias-bg-overlay)'))
 assert.ok(PANEL_CSS.includes('accent-color'))
 ok('the panel stylesheet is namespaced and uses theme tokens only')
+
+// Compact rows: a 38px disclosure bar, a 0fr/1fr detail fold, separators
+// instead of per-row boxes, and a 44px floor for touch pointers.
+assert.ok(PANEL_CSS.includes('.sp-item-toggle'))
+assert.ok(PANEL_CSS.includes("data-open='true'] { grid-template-rows: 1fr; }"))
+assert.ok(PANEL_CSS.includes("aria-expanded='true'] .sp-item-chevron"))
+assert.ok(PANEL_CSS.includes('.sp-item + .sp-item { border-block-start'))
+assert.ok(PANEL_CSS.includes('@media (pointer: coarse)'))
+assert.ok(PANEL_CSS.includes('min-height: 44px'))
+assert.ok(PANEL_CSS.includes('.sp-toolbar'))
+assert.ok(!PANEL_CSS.includes('.sp-row'), 'the old full-width row rules must be gone')
+assert.ok(!PANEL_CSS.includes('.sp-summary'), 'the old two-line summary clamp must be gone')
+ok('rows collapse to one 38px bar with a per-row detail fold')
 
 const base = 'http://127.0.0.1:60680/'
 assert.equal(
@@ -82,7 +96,13 @@ ok('the chip counts only selected skills that still have a description')
 // Display dictionary: exact groups win, unknown skills stay user-facing, and a
 // query reaches the Chinese title, the alias and the collapsed group.
 const zh = {
-  office: { titleZh: '办公文档处理', summaryZh: '创建或编辑文档', aliases: ['表格'], group: 'extension' },
+  office: {
+    titleZh: '办公文档处理',
+    summaryZh: '创建或编辑文档',
+    descriptionZh: '创建或编辑办公文件',
+    aliases: ['表格'],
+    group: 'extension',
+  },
   'dsh-doc': { titleZh: 'DSH 文档', group: 'extension' },
   'diagnose-windows-sandbox-acl': { titleZh: '权限诊断', aliases: ['权限不足'], group: 'system' },
 }
@@ -114,7 +134,32 @@ assert.equal(onlySystem.systemTotal, 1)
 assert.equal(onlySystem.searching, true)
 assert.deepEqual(findSkillGroups(roster, 'something else', zh).extension.map(row => row.skill.name), ['unknown-skill'])
 assert.equal(findSkillGroups(roster, 'zzz', zh).extension.length + findSkillGroups(roster, 'zzz', zh).system.length, 0)
+// A translation is searchable and rides on the row, so the row can render it
+// without a second lookup; a skill without a dictionary entry stays undefined.
+const translated = findSkillGroups(roster, '办公文件', zh)
+assert.deepEqual(translated.extension.map(row => row.skill.name), ['office'])
+assert.equal(translated.extension[0].descriptionZh, '创建或编辑办公文件')
+assert.equal(baseGroups.extension.find(row => row.skill.name === 'unknown-skill').descriptionZh, undefined)
 ok('the display dictionary groups skills and widens search without touching the selection')
+
+// Expanded-row content: a full translation wins; otherwise the labelled short
+// summary plus the original text; nothing at all becomes an explicit note.
+assert.deepEqual(
+  skillDetails({ description: 'Do it', descriptionZh: '做它', summaryZh: '摘要' }),
+  [{ kind: 'translation', text: '做它', zh: true }],
+)
+assert.deepEqual(skillDetails({ description: 'Do it', summaryZh: '摘要' }), [
+  { kind: 'summary', label: TEXT.summaryLabel, text: '摘要', zh: true },
+  { kind: 'original', label: TEXT.originalLabel, text: 'Do it', zh: false },
+])
+assert.deepEqual(skillDetails({ description: 'Do it' }), [
+  { kind: 'original', label: TEXT.originalLabel, text: 'Do it', zh: false },
+])
+assert.deepEqual(skillDetails({ description: '  ', descriptionZh: '   ', summaryZh: null }), [
+  { kind: 'empty', text: TEXT.noDetails, zh: false },
+])
+assert.deepEqual(skillDetails(), [{ kind: 'empty', text: TEXT.noDetails, zh: false }])
+ok('expanded rows prefer a full translation and never present a summary as the description')
 
 // Popover placement: above while there is room, below when the chip is high on
 // the page, and never taller than the side it takes.

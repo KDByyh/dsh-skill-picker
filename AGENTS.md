@@ -1,4 +1,4 @@
-# 接手：dsh-skill-picker（0.4.0，MVP 已实现）
+# 接手：dsh-skill-picker（0.5.0，MVP 已实现）
 
 写给下一个对话。这份文件假设你没有本次对话的历史，只按文件执行。
 
@@ -16,11 +16,11 @@
 
 ## 1. 一句话状态
 
-- 仓库 `E:\dsh-skill-picker`，分支 `main`，工作树干净，已推送 `origin/main`，版本 `0.4.0`（HEAD 见 `git log`）。
-- profile 以 `"dsh-skill-picker": "link:E:/dsh-skill-picker"` 挂载，`node_modules\dsh-skill-picker` 是指向仓库的 junction，包内 `version` 已是 `0.4.0`。
+- 仓库 `E:\dsh-skill-picker`，分支 `main`，工作树干净，已推送 `origin/main`，版本 `0.5.0`（HEAD 见 `git log`）。
+- profile 以 `"dsh-skill-picker": "link:E:/dsh-skill-picker"` 挂载，`node_modules\dsh-skill-picker` 是指向仓库的 junction，包内 `version` 已是 `0.5.0`。
 - 功能面全部落地：`conversation.input.left` 的「技能」chip 和面板、`GET/PUT /dsh-skill-picker/state`、包装 `ctx.skills.snapshot` 按目录和会话裁描述。
 - 逻辑测试与打包检查全绿（2026-12-05 实跑，逐条 exit 0）。真实页面上的显示、点击、保存反馈**没有由 agent 验证**：本会话没有浏览器控制权。
-- 面板在 0.3.0 重做成独立样式表（`PANEL_CSS`）加分段控件；0.4.0 加中文词库、扩展/底层分组和折叠开关。几何和滚动行为用 headless Chrome 量过，同样不等于线上验证。
+- 面板演进：0.3.0 独立样式表（`PANEL_CSS`）加分档控件；0.4.0 中文词库、扩展/底层分组和折叠开关；0.5.0 单项 38px 紧凑行、点开看详情、`descriptionZh` 完整译文。几何和滚动行为都用 headless Chrome 量过，同样不等于线上验证。
 
 ---
 
@@ -72,11 +72,11 @@
 | `store.mjs` | 状态文件读写，无 DSH 依赖。`.tmp` + `rename`，promise 队列串行化 |
 | `route.mjs` | `GET/PUT /dsh-skill-picker/state` 的纯逻辑，返回 `{status, headers, body}`，便于脱离 Host 测 |
 | `cwd.mjs` | `canonicalCwd()`。UI 和 Host 共用这一个规范化函数，别再各写一份 |
-| `client-entry.mjs` | 浏览器侧源文件：chip、面板、`PANEL_CSS`、`panelAnchor()`、`findSkillGroups()` |
+| `client-entry.mjs` | 浏览器侧源文件：chip、面板、`PANEL_CSS`、`panelAnchor()`、`findSkillGroups()`、`skillDetails()`、单项组件 `SkillItem` |
 | `client.js` | **生成物**，由 `scripts/build-client.mjs` 从 `client-entry.mjs` 产出，不要手改 |
-| `skills-zh.json` | 展示词库（中文短名、摘要、别名、`group`）。构建输入，被嵌进 `client.js`；不参与裁剪，也不进状态文件 |
+| `skills-zh.json` | 展示词库（中文短名、摘要、完整译文 `descriptionZh`、别名、`group`）。构建输入，被嵌进 `client.js`；不参与裁剪，也不进状态文件 |
 | `scripts/pack-check.mjs` | 按 `files` 打包、解压、逐个 import 入口 |
-| `test.mjs` / `route-test.mjs` / `client-test.mjs` / `smoke.mjs` | 17 / 24 / 10 / 13 项断言；`smoke.mjs` 需要能解析 `@deepseek-ai/schemastery` |
+| `test.mjs` / `route-test.mjs` / `client-test.mjs` / `smoke.mjs` | 17 / 24 / 12 / 13 项断言；`smoke.mjs` 需要能解析 `@deepseek-ai/schemastery` |
 | `measure.mjs` | 量目录字符数，不依赖 DSH |
 | `cordis.patch.yml` | bundle patch，`id` 必须与包名一致，不能写行尾注释 |
 | `locale/*.json`、`icon.svg` | 插件商城展示元数据，界面文案不在这里（文案在 `client-entry.mjs` 的 `TEXT`） |
@@ -112,6 +112,10 @@
 - **面板锚定用像素算，不用 CSS 百分比**：`panelAnchor(rect, viewport)` 宽上限 400、高上限 600，上方空间不足 320 就翻到下方，左右夹紧、最小宽 240，并且不再保留 120px 高度下限（那只会在小视口把面板顶出屏幕）。短面板靠 `data-compact` 切到中段滚动；窗口 resize 时重算。
 - **不要再把档位放回 `display:grid; gridTemplateColumns:'16px auto'`**。0.2.1 的 bug 就是它：第三个子元素（说明文字）被自动排进 16px 宽的 radio 列，一个字一行。0.3.0 改成 `.sp-segments` 里的三个等宽 `label`，说明单独一行；面板样式全部在 `PANEL_CSS`，组件只挂 class，不再写内联样式对象，也不再给 token 留字面色回退。
 - **词库只影响显示**：`skills-zh.json` 按原名精确匹配，勾选、React key、保存和计数仍用原始 `{name, description}`；没覆盖的技能回退原名与原描述。分组用词库里的 `group` 精确判定，`SYSTEM_PREFIXES` 首版为空（`dsh-doc` 面向用户，ACL 诊断没有前缀），前缀只作为兜底。折叠开关只改浏览器 state，不发 PUT，`inert` 负责把收起的行移出 Tab 序。
+- **单项是并列控制区，不是整行可勾选**（0.5.0）：左边 `label` 只包复选框，右边原生 `button` 负责展开，详情用 `0fr → 1fr` 的 grid 折叠，收起时 `inert`。整行高度用 `min-height: 38px`（触屏 44px）撑开，不给整行绑第二个展开事件；0.4.0 那种把整行包进 label 的 86px 双语行已经删掉，`.sp-row/.sp-bilingual/.sp-summary` 这些类不要再加回来。
+- **密度靠布局挤出来，不靠缩小热区**：档位和搜索并排（`.sp-toolbar`，容器窄了自动折行），首次构建提示并进档位说明那行，底层技能数量写进开关标签。584px 面板因此从 2 行可见变成约 7.6 行（2026-12-05 headless 实量）。
+- **`descriptionZh` 是完整译文，`summaryZh` 是短摘要**：详情优先显示译文；缺译文时显示「中文摘要：…」加原描述；两者都空显示「暂无技能说明」。构建脚本会校验 `descriptionZh` 非空字符串，但词库只是显示层，不写进状态文件，也不影响目录。
+- **`save` 的依赖收窄到 `hasState` 布尔**：`save` 只读 `state === null`，收紧后引用在重载之间稳定，`memo` 过的行才不会被整体重渲染。别改回 `[..., state, ...]`，也别写忽略函数变化的自定义比较器。
 - **`private: true`** 挡着 npm 发布，是有意的。要发布再单独决定，别顺手删。
 - **`engines.dsh` 是 `>=0.2.0-rc.1`**，DSH 版本不满足会挡安装。
 
@@ -130,7 +134,9 @@
 | chip 注册进 `conversation.input.left`、生成物不漂移 | 逻辑通过 | `client-test.mjs`、`build-client --check` |
 | 面板布局（档位横排、不溢出、两种滚动模式） | 本地 headless 量过几何 | `.dsh-preview/panel-{wide,open,narrow,dark}.png` |
 | 中文展示、分组折叠、`inert`、单滚动区 | 本地 headless 量过几何 + 逻辑测试 | `client-test.mjs`、`.dsh-preview` |
-| 打包后入口全部可 import | 通过 | `pack-check.mjs`（14 个文件） |
+| 单项 38px 紧凑行、单个展开、收起 `inert`、窄窗折行 | 本地 headless 量过几何 + 逻辑测试 | `client-test.mjs`、`.dsh-preview/panel-{wide,expanded,narrow,min}.dom.html` |
+| `descriptionZh` 优先、摘要加原描述回退、暂无说明 | 逻辑通过 | `client-test.mjs` 的 `skillDetails` 用例 |
+| 打包后入口全部可 import | 通过 | `pack-check.mjs`（15 个文件） |
 | 真实页面：chip 显示、搜索、勾选、键盘、保存反馈、锁定提示 | **未验证** | 无浏览器控制权 |
 | Host 冷启动后首读、并发读写 | **未验证** | — |
 | CI 首次运行 | 未确认 | `.github/workflows/ci.yml` |
@@ -144,7 +150,7 @@
 1. 让用户刷新页面核验。旧样式按 Ctrl+Shift+R，仍是旧的就重启 DSH 再刷新。本机没有 `pnpm run dev:web` 监听，客户端改动不会热更新，只能重建产物后刷新。
 2. 走一遍人工清单（见第 10 节），把结果写回这份文件。不要凭推测把「未验证」改成「通过」。
 3. 确认 CI 首跑是否绿。`smoke.mjs` 和 `pack-check.mjs` 依赖本机 DSH 与 schemastery，所以没进 `test:ci`。
-4. 可选，需要用户点头才做：打 `v0.4.0` tag 和 GitHub Release、补仓库 description/topics、决定要不要去掉 `private` 发布到 npm。
+4. 可选，需要用户点头才做：打 `v0.5.0` tag 和 GitHub Release、补仓库 description/topics、决定要不要去掉 `private` 发布到 npm。
 
 ---
 
@@ -175,7 +181,8 @@
 | 首发后 | 再改选择只影响该目录的新会话；旧会话的 chip 不变，面板写明这一点 |
 | 换目录 | 另一个工作目录不受影响；同目录开新会话拿到新选择 |
 | 重启 Host | 三条冻结记录仍然正确 |
-| 面板 | 档位一行三格、说明不竖排、列表可滚动、不压住输入框和 chip；Esc 关闭并把焦点还给 chip；窄窗口不溢出；亮暗主题都正常 |
+| 面板 | 档位和搜索同一行、说明不竖排、列表可滚动、不压住输入框和 chip；Esc 关闭并把焦点还给 chip；窄窗口自动折行、不溢出；亮暗主题都正常 |
+| 单项 | 每行约 38px；点文字或箭头只展开这一项，复选框只勾选不展开；展开后显示原名加说明（优先中文译文）；收起项 Tab 不到；触屏行高 44px |
 | 保存 | 连点三次落盘最后一次；保存失败有可见提示且能重试；切会话后旧响应不覆盖新界面 |
 
 拿不到浏览器控制权就分开报告：逻辑测试结果、插件安装状态、真实页面未验证到哪一步。不要去找登录凭据，不要另开 Web 服务顶替现有页面。

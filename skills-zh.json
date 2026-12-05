@@ -12,18 +12,21 @@
   "office": {
     "titleZh": "办公文档处理",
     "summaryZh": "创建或编辑 Word、Excel、PPT，并查看 PDF。",
+    "descriptionZh": "创建或编辑 Office 文件；查看 Office 文件和 PDF。在渲染、转换或重算之前先加载，才能启用 office_render、office_convert 和 office_recalculate 这几个下一步工具。",
     "aliases": ["表格", "幻灯片", "文档", "PDF"],
     "group": "extension"
   },
   "ppt-master": {
     "titleZh": "演示文稿制作",
     "summaryZh": "生成可编辑的 PPTX，或重建、美化现有幻灯片。",
+    "descriptionZh": "由 AI 驱动的演示文稿工作流：生成可编辑的 PPTX 文稿与幻灯片，还原页面视觉，建立可复用的品牌/风格/版式/整套文稿工作区，填充原生 PPTX 模板，并增强已完成的 PPTX 文件。当用户要求创建、生成、还原、重新生成、美化、重新设计、套模板、填充或增强一份演示文稿、PPT、PPTX、幻灯片或课件（包括为其添加旁白或动画），要求做成带旁白或自动播放的演示视频，或提到 ppt-master 时使用。",
     "aliases": ["PPT", "幻灯片", "课件"],
     "group": "extension"
   },
   "dsh-doc": {
     "titleZh": "DSH 使用与插件文档",
     "summaryZh": "查询 DSH 功能、设置和插件开发文档。",
+    "descriptionZh": "当任务需要关于 DeepSeek Harness（DSH）本身的事实时使用，例如运行中的安装里某个功能、设置、插件、代理预设、工具或 Cordis API 是怎么工作的；当用户要求设计、评审、构建、安装、启用或调试 DSH 插件、bundle、MCP 连接、代理预设、插件图标或详情页，或 DSH 工具定义与 skill 时；以及把插件或 profile 升级到新版 DSH 时使用。加载它不会授予修改文件或 profile 的权限。",
     "aliases": ["插件", "文档", "harness"],
     "group": "extension"
   },
@@ -54,12 +57,14 @@
   "mmz-workflow-orchestrator": {
     "titleZh": "建模工作流编排",
     "summaryZh": "检查建模工作区状态，判断阶段并给出下一步动作。",
+    "descriptionZh": "检查数学建模工作区，按子问题评估精简门禁或提交门禁，更新机器可读的清单文件，判定改动影响范围，并给出唯一的下一个动作，不重复下游已经完成的工作。",
     "aliases": ["建模流程", "进度", "下一步"],
     "group": "extension"
   },
   "diagnose-windows-sandbox-acl": {
     "titleZh": "Windows 沙箱权限诊断",
     "summaryZh": "排查目录读写失败是否由 Windows 文件权限引起。",
+    "descriptionZh": "在 Windows 上遇到意料之外的 DSH 沙箱访问拒绝时使用：工作区写入或列目录失败，或者本该能读的路径读不到。内置命令会检查该路径及其每一级父目录，并在同一次运行里修掉它能证明的 ACL 问题。预期内的沙箱限制拒绝不需要修 ACL。",
     "aliases": ["ACL", "权限不足", "拒绝访问"],
     "group": "system"
   },

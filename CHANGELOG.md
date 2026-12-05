@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Replace the 86px bilingual row with a 38px bar: the checkbox only selects, the rest of the bar is a disclosure button that expands one row's details. Expanded rows use a `0fr → 1fr` grid fold and `inert` while closed; touch pointers get a 44px bar.
+- Show the original name plus the full description (or, when missing, the labelled Chinese summary and the original text) in the expanded row. A faithful `descriptionZh` now wins over the summary; `skills-zh.json` gained the field and the build validates it.
+- Search also matches `descriptionZh`, and the row carries it so the panel renders without a second lookup.
+- Put the level control and the filter on one row, fold the first-build note into the level hint, and move the low-level count into the switch label, so a 584px panel shows about 7.6 rows instead of 2.
+- Narrow the `save` callback to the only state it reads, so `memo`-ised rows survive a reload.
+
 ## 0.4.0
 
 - Show a Chinese short name plus the original skill name and a one-line summary in the panel, driven by `skills-zh.json`. The dictionary is a build input embedded into `client.js`; it never changes which skills are described.

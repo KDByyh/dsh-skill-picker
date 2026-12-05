@@ -65,6 +65,11 @@ const TEXT = {
   },
   described: '带描述',
   noDescription: '无描述',
+  originalName: '原名',
+  summaryLabel: '中文摘要',
+  originalLabel: '原描述',
+  noDetails: '暂无技能说明。',
+  detailsLabel: '技能详情',
   search: '筛选技能',
   loading: '正在读取技能目录…',
   listEmpty: '当前会话没有可列出的技能。',
@@ -126,8 +131,8 @@ const PANEL_CSS = `
 .dsh-sp .sp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .dsh-sp h2 { font-size: 17px; font-weight: 650; }
 .dsh-sp .sp-hint { color: var(--sp-muted); font-size: 12px; }
-.dsh-sp .sp-body { display: flex; flex-direction: column; flex: 1 1 auto; gap: 10px; min-height: 0; }
-.dsh-sp .sp-controls { display: flex; flex-direction: column; gap: 8px; }
+.dsh-sp .sp-body { display: flex; flex-direction: column; flex: 1 1 auto; gap: 8px; min-height: 0; }
+.dsh-sp .sp-controls { display: flex; flex-direction: column; gap: 6px; }
 .dsh-sp .sp-alert {
   --sp-state: var(--dsw-alias-state-idle-primary);
   padding: 7px 9px;
@@ -155,13 +160,28 @@ const PANEL_CSS = `
 .dsh-sp[data-compact='true'] { gap: 8px; padding: 10px; }
 .dsh-sp[data-compact='true'] .sp-body { padding: 3px; }
 .dsh-sp[data-compact='true'] .sp-list { flex: none; overflow: visible; }
-.dsh-sp .sp-row { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 3px 7px; box-sizing: border-box; border-radius: 7px; }
-.dsh-sp label.sp-row { cursor: pointer; }
-.dsh-sp .sp-row:is(:hover, :focus-within) { background: var(--sp-raised); }
-.dsh-sp .sp-check { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--sp-brand); cursor: inherit; }
-.dsh-sp .sp-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px ui-monospace, monospace; }
-.dsh-sp .sp-pill { flex: none; padding: 2px 7px; border-radius: 999px; background: var(--sp-raised); color: var(--sp-muted); font-size: 11px; white-space: nowrap; }
-.dsh-sp .sp-pill[data-described='true'] { background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent); color: var(--sp-text); }
+.dsh-sp .sp-check { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--sp-brand); cursor: pointer; }
+.dsh-sp .sp-item + .sp-item { border-block-start: 1px solid var(--sp-line); }
+.dsh-sp .sp-item-bar { display: flex; align-items: stretch; min-width: 0; }
+.dsh-sp .sp-item-bar:hover { background: var(--sp-raised); }
+.dsh-sp .sp-item-select { display: flex; flex: 0 0 34px; align-items: center; justify-content: center; min-height: 38px; cursor: pointer; }
+.dsh-sp .sp-item-select .sp-check { margin: 0; }
+.dsh-sp .sp-item-select:focus-within { outline: 2px solid var(--sp-brand); outline-offset: -2px; border-radius: 6px; }
+.dsh-sp .sp-item-toggle { display: flex; flex: 1 1 auto; align-items: center; gap: 7px; min-width: 0; min-height: 38px; padding: 4px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--sp-text); text-align: start; cursor: pointer; }
+.dsh-sp .sp-item-toggle:focus-visible { outline: 2px solid var(--sp-brand); outline-offset: -2px; }
+.dsh-sp .sp-item-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsh-sp .sp-item-original { color: var(--sp-muted); font-size: 11px; }
+.dsh-sp .sp-item-pill { flex: none; padding: 2px 6px; border-radius: 999px; background: var(--sp-raised); color: var(--sp-muted); font-size: 11px; white-space: nowrap; }
+.dsh-sp .sp-item-pill[data-described='true'] { background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, var(--sp-layer)); color: var(--sp-text); }
+.dsh-sp .sp-item-chevron { box-sizing: border-box; flex: 0 0 7px; height: 7px; margin-inline: 2px; border: solid var(--sp-muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 160ms ease; }
+.dsh-sp .sp-item-toggle[aria-expanded='true'] .sp-item-chevron { transform: rotate(225deg); }
+.dsh-sp .sp-item-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 180ms ease; }
+.dsh-sp .sp-item-fold[data-open='true'] { grid-template-rows: 1fr; }
+.dsh-sp .sp-item-clip { min-height: 0; min-width: 0; overflow: hidden; }
+.dsh-sp .sp-item-details { padding: 2px 10px 11px 12px; color: var(--sp-muted); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.dsh-sp .sp-item-details p { margin: 3px 0 0; white-space: pre-wrap; }
+.dsh-sp .sp-item-details code { font: 11px ui-monospace, monospace; color: var(--sp-text); }
+.dsh-sp .sp-detail-label { color: var(--sp-text); font-weight: 600; }
 .dsh-sp .sp-empty { padding: 10px; }
 .dsh-sp .sp-action { flex: none; min-height: 28px; padding-inline: 8px; border: 0; border-radius: 6px; background: transparent; color: var(--sp-text); cursor: pointer; }
 .dsh-sp .sp-action:hover { background: var(--sp-raised); }
@@ -213,24 +233,17 @@ const PANEL_CSS = `
 .dsh-sp .sp-system-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 160ms ease; }
 .dsh-sp .sp-system-fold[data-open='true'] { grid-template-rows: 1fr; }
 .dsh-sp .sp-fold-inner { min-height: 0; overflow: hidden; }
-.dsh-sp .sp-group-title { margin: 0; padding: 7px; color: var(--sp-muted); font-size: 12px; }
+.dsh-sp .sp-group-title { margin: 0; padding: 6px 7px 4px; color: var(--sp-muted); font-size: 12px; }
 .dsh-sp .sp-group-rows { margin: 0; padding: 0; list-style: none; }
-.dsh-sp .sp-row.sp-bilingual { align-items: flex-start; padding-block: 7px; }
-.dsh-sp .sp-bilingual .sp-check { margin-block-start: 2px; }
-.dsh-sp .sp-row-copy { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; gap: 2px; }
-.dsh-sp .sp-row-copy .sp-name { flex: none; white-space: normal; overflow-wrap: anywhere; }
-.dsh-sp .sp-cn { overflow-wrap: anywhere; color: var(--sp-text); font-weight: 600; }
-.dsh-sp .sp-original, .dsh-sp .sp-summary { color: var(--sp-muted); }
-.dsh-sp .sp-summary {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  font-size: 12px;
-}
+.dsh-sp .sp-toolbar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.dsh-sp .sp-toolbar .sp-segments { flex: 1 1 auto; min-width: 0; }
+.dsh-sp .sp-toolbar .sp-search { flex: 1 1 160px; min-width: 160px; }
 @media (prefers-reduced-motion: reduce) {
-  .dsh-sp .sp-system-fold, .dsh-sp .sp-switch-track::after { transition: none; }
+  .dsh-sp .sp-system-fold, .dsh-sp .sp-item-fold, .dsh-sp .sp-item-chevron, .dsh-sp .sp-switch-track::after { transition: none; }
+}
+@media (pointer: coarse) {
+  .dsh-sp .sp-item-select, .dsh-sp .sp-item-toggle { min-height: 44px; }
+  .dsh-sp .sp-item-select { flex-basis: 44px; }
 }
 @media (forced-colors: active) {
   .dsh-sp .sp-switch-track::after { box-sizing: border-box; border: 2px solid currentColor; }
@@ -338,6 +351,29 @@ function searchKey(value) {
 }
 
 /**
+ * Decide what the expanded row shows, in the order the display dictionary
+ * promises: a faithful Chinese translation first, otherwise the labelled short
+ * summary plus the original text. `null` or blank fields count as missing.
+ *
+ * Display only: these blocks never replace the description the model sees.
+ *
+ * @param row - `{ description, descriptionZh, summaryZh }` for one skill.
+ * @returns an array of `{ kind, label?, text, zh }` paragraphs, never empty.
+ */
+function skillDetails({ description, descriptionZh, summaryZh } = {}) {
+  const text = value => (typeof value === 'string' ? value.trim() : '')
+  const translation = text(descriptionZh)
+  const summary = text(summaryZh)
+  const original = text(description)
+  if (translation !== '') return [{ kind: 'translation', text: translation, zh: true }]
+  const blocks = []
+  if (summary !== '') blocks.push({ kind: 'summary', label: TEXT.summaryLabel, text: summary, zh: true })
+  if (original !== '') blocks.push({ kind: 'original', label: TEXT.originalLabel, text: original, zh: false })
+  if (blocks.length === 0) blocks.push({ kind: 'empty', text: TEXT.noDetails, zh: false })
+  return blocks
+}
+
+/**
  * Split skills into the always-visible extension group and the foldable
  * low-level group, filtered by one query.
  *
@@ -346,7 +382,7 @@ function searchKey(value) {
  * saving and counting never depend on the display dictionary.
  *
  * @param skills - `{ name, description }` rows from the Host.
- * @param query - raw search text; matches name, description, title, summary and aliases.
+ * @param query - raw search text; matches name, description, title, summary, translation and aliases.
  * @param dictionary - `skills-zh.json` content, keyed by exact skill name.
  * @param prefixes - low-level namespace prefixes, tried only without an exact group.
  * @returns `{ extension, system, systemTotal, searching }`.
@@ -367,9 +403,9 @@ function findSkillGroups(skills, query, dictionary = {}, prefixes = SYSTEM_PREFI
         ? 'system'
         : 'extension'
     if (group === 'system') systemTotal += 1
-    const fields = [skill.name, skill.description, meta?.titleZh, meta?.summaryZh, ...(Array.isArray(meta?.aliases) ? meta.aliases : [])]
+    const fields = [skill.name, skill.description, meta?.titleZh, meta?.summaryZh, meta?.descriptionZh, ...(Array.isArray(meta?.aliases) ? meta.aliases : [])]
     if (needle !== '' && !fields.some(value => typeof value === 'string' && searchKey(value).includes(needle))) continue
-    const row = { skill, titleZh: meta?.titleZh, summaryZh: meta?.summaryZh }
+    const row = { skill, titleZh: meta?.titleZh, summaryZh: meta?.summaryZh, descriptionZh: meta?.descriptionZh }
     ;(group === 'system' ? system : extension).push(row)
   }
   return { extension, system, systemTotal, searching: needle !== '' }
@@ -413,6 +449,78 @@ function createChip(React, runtime = {}) {
   // Display-only dictionary embedded at build time; empty when the Host or a
   // test calls `createChip` without one, which falls back to raw names.
   const SKILLS_ZH = runtime.skillsZh ?? {}
+  // The test double only carries `createElement`; `memo` is an optimization.
+  const memo = typeof React.memo === 'function' ? React.memo : component => component
+
+  /**
+   * One compact row: a checkbox cell that only selects, a disclosure button that
+   * only expands, and the details region between them.
+   *
+   * The open flag lives here, so saving a preference or switching levels keeps
+   * the row open. Unmounting (a new query, a closed panel) resets it, which is
+   * also what makes "rows start collapsed" true after every reopen.
+   */
+  const SkillItem = memo(function SkillItem(props) {
+    const { name, titleZh, summaryZh, descriptionZh, description, editable, checked, describedHere, onToggle } = props
+    const [expanded, setExpanded] = React.useState(false)
+    const generated = React.useId ? React.useId() : null
+    const detailsId = generated === null ? `sp-details-${name}` : `${generated}-details`
+    const displayName = titleZh ? `${titleZh} (${name})` : name
+    const blocks = skillDetails({ description, descriptionZh, summaryZh })
+    return h('li', { className: 'sp-item' },
+      h('div', { className: 'sp-item-bar' },
+        editable && h('label', { className: 'sp-item-select' },
+          h('input', {
+            type: 'checkbox',
+            className: 'sp-check',
+            checked,
+            'aria-label': `为 ${displayName} 保留描述`,
+            onChange: event => onToggle(name, event.currentTarget.checked),
+          }),
+        ),
+        h('button', {
+          type: 'button',
+          className: 'sp-item-toggle',
+          'aria-label': `${displayName}，${describedHere ? TEXT.described : TEXT.noDescription}，${TEXT.detailsLabel}`,
+          'aria-expanded': expanded,
+          'aria-controls': detailsId,
+          onClick: () => setExpanded(value => !value),
+        },
+          h('span', { className: 'sp-item-name', title: displayName },
+            titleZh || name,
+            titleZh ? h('span', { className: 'sp-item-original' }, ` (${name})`) : null,
+          ),
+          h('span', { className: 'sp-item-pill', 'data-described': describedHere },
+            describedHere ? TEXT.described : TEXT.noDescription,
+          ),
+          h('span', { className: 'sp-item-chevron', 'aria-hidden': true }),
+        ),
+      ),
+      h('div', {
+        id: detailsId,
+        className: 'sp-item-fold',
+        'data-open': expanded,
+        'aria-hidden': !expanded,
+        ref: node => { if (node) node.inert = !expanded },
+      },
+        h('div', { className: 'sp-item-clip' },
+          h('div', { className: 'sp-item-details' },
+            h('p', null,
+              h('span', { className: 'sp-detail-label' }, `${TEXT.originalName}：`),
+              h('code', null, name),
+            ),
+            blocks.map((block, index) => h('p', {
+              key: index,
+              lang: block.zh ? 'zh-CN' : undefined,
+            },
+              block.label ? h('span', { className: 'sp-detail-label' }, `${block.label}：`) : null,
+              block.text,
+            )),
+          ),
+        ),
+      ),
+    )
+  })
 
   return function SkillPickerChip(props) {
     const sessionId = props?.sessionId
@@ -546,8 +654,12 @@ function createChip(React, runtime = {}) {
       }
     }, [url, sessionId, hasCwd, fetchImpl])
 
+    // `state === null` is the only thing `save` reads from the payload, so the
+    // boolean (not the whole object) is its dependency: the callback then keeps
+    // one identity across reloads and `SkillItem` can skip unchanged rows.
+    const hasState = state !== null
     const save = React.useCallback((next) => {
-      if (typeof sessionId !== 'string' || !hasCwd || state === null) return
+      if (typeof sessionId !== 'string' || !hasCwd || !hasState) return
       editRef.current += 1
       desiredRef.current = next
       failedRef.current = null
@@ -556,7 +668,7 @@ function createChip(React, runtime = {}) {
       setErrorKind(null)
       setState(previous => (previous === null ? previous : { ...previous, preference: next }))
       void drain()
-    }, [sessionId, hasCwd, state, drain])
+    }, [sessionId, hasCwd, hasState, drain])
 
     const retry = React.useCallback(() => {
       if (state === null || errorKind === 'load') {
@@ -570,6 +682,14 @@ function createChip(React, runtime = {}) {
       setErrorKind(null)
       void drain()
     }, [state, errorKind, loadState, drain])
+
+    // Checkbox handler: only the described set changes, never the level, and a
+    // selection is ignored outside `entry` where checkboxes are read-only.
+    const onToggleSkill = React.useCallback((name, checked) => {
+      const current = preferenceRef.current
+      if (current.level !== 'entry') return
+      save({ level: current.level, described: setDescribed(current.described, name, checked) })
+    }, [save])
 
     const openPopover = React.useCallback(() => {
       setShowSystem(false)
@@ -673,6 +793,13 @@ function createChip(React, runtime = {}) {
     const systemHint = groups.searching
       ? `底层优化匹配 ${groups.system.length} 项${!showSystem && groups.system.length > 0 ? '，开启后查看' : ''}`
       : `共 ${groups.systemTotal} 项，仅影响列表显示`
+    // One line of mode copy: the first-build note rides the level hint instead of
+    // taking its own row, so the list keeps the pixels.
+    const levelHint = [
+      TEXT.levels[preference.level].hint,
+      !isEntry ? '切回「仅入口」可继续使用原有勾选' : '',
+      locked === null && canEdit ? '首次生成目录前，修改立即生效' : '',
+    ].filter(Boolean).join('。') + '。'
     // The switch is the only control for the fold; `inert` keeps the collapsed
     // rows out of the tab order, which `aria-hidden` alone cannot do.
     const systemControl = loaded && groups.systemTotal > 0 && h('div', { className: 'sp-system-control' },
@@ -682,45 +809,32 @@ function createChip(React, runtime = {}) {
         role: 'switch',
         'aria-checked': showSystem,
         'aria-controls': systemId,
-        'aria-describedby': `${systemId}-hint`,
+        'aria-describedby': groups.searching ? `${systemId}-hint` : undefined,
         onClick: () => setShowSystem(on => !on),
       },
-        h('span', null, TEXT.systemSwitch),
+        h('span', null, `${TEXT.systemSwitch}（${groups.systemTotal}）`),
         h('span', { className: 'sp-switch-track', 'aria-hidden': true }),
       ),
-      h('p', { id: `${systemId}-hint`, className: 'sp-hint', role: 'status' }, systemHint),
+      groups.searching && h('p', { id: `${systemId}-hint`, className: 'sp-hint', role: 'status' }, systemHint),
     )
 
-    function renderRow({ skill, titleZh, summaryZh }) {
+    // Every row keeps its original `{ name, description }`; the dictionary only
+    // adds display text, so selection and counting stay on the raw values.
+    function renderRow({ skill, titleZh, summaryZh, descriptionZh }) {
       const checked = selected.has(skill.name)
-      const editable = canEdit && isEntry
-      const describedHere = skill.description !== '' &&
-        (preference.level === 'full' || (isEntry && checked))
-      const summary = summaryZh || skill.description
-      return h('li', { key: skill.name },
-        h(editable ? 'label' : 'div', { className: 'sp-row sp-bilingual' },
-          editable && h('input', {
-            type: 'checkbox',
-            className: 'sp-check',
-            checked,
-            'aria-label': titleZh ? `${titleZh}（${skill.name}）` : skill.name,
-            onChange: event => {
-              const current = preferenceRef.current
-              save({
-                level: current.level,
-                described: setDescribed(current.described, skill.name, event.target.checked),
-              })
-            },
-          }),
-          h('span', { className: 'sp-row-copy' },
-            titleZh && h('strong', { className: 'sp-cn', lang: 'zh-CN' }, titleZh),
-            h('span', { className: titleZh ? 'sp-name sp-original' : 'sp-name', title: skill.name }, skill.name),
-            summary && h('span', { className: 'sp-summary', title: summary }, summary),
-          ),
-          h('span', { className: 'sp-pill', 'data-described': describedHere },
-            describedHere ? TEXT.described : TEXT.noDescription),
-        ),
-      )
+      return h(SkillItem, {
+        key: skill.name,
+        name: skill.name,
+        titleZh,
+        summaryZh,
+        descriptionZh,
+        description: skill.description,
+        checked,
+        editable: canEdit && isEntry,
+        describedHere: skill.description !== '' &&
+          (preference.level === 'full' || (isEntry && checked)),
+        onToggle: onToggleSkill,
+      })
     }
 
     const renderRows = rows => h('ul', { className: 'sp-group-rows', role: 'list' }, rows.map(renderRow))
@@ -757,30 +871,33 @@ function createChip(React, runtime = {}) {
           ? h('div', { className: 'sp-alert', 'data-tone': 'warn' },
             h('strong', null, `${TEXT.locked}（${TEXT.levels[locked.level]?.label ?? locked.level}）`),
             h('p', null, '修改仅影响此目录的新会话。'))
-          : canEdit && h('p', { className: 'sp-hint' }, '首次生成目录前，修改对本会话生效。'),
-        h('div', { className: 'sp-segments', role: 'radiogroup', 'aria-label': '技能描述档位' },
-          LEVELS.map(level => h('label', { key: level, className: 'sp-segment' },
-            h('input', {
-              type: 'radio',
-              name: `skill-picker-level-${sessionId}`,
-              checked: preference.level === level,
-              disabled: !canEdit,
-              onChange: () => save({ level, described: preferenceRef.current.described }),
-            }),
-            h('span', null, TEXT.levels[level].label),
-          )),
+          : null,
+        // The level control and the filter share one row so the list keeps the
+        // vertical space; at compact widths they wrap and each takes a full row.
+        h('div', { className: 'sp-toolbar' },
+          h('div', { className: 'sp-segments', role: 'radiogroup', 'aria-label': '技能描述档位' },
+            LEVELS.map(level => h('label', { key: level, className: 'sp-segment' },
+              h('input', {
+                type: 'radio',
+                name: `skill-picker-level-${sessionId}`,
+                checked: preference.level === level,
+                disabled: !canEdit,
+                onChange: () => save({ level, described: preferenceRef.current.described }),
+              }),
+              h('span', null, TEXT.levels[level].label),
+            )),
+          ),
+          h('input', {
+            type: 'search',
+            className: 'sp-search',
+            value: query,
+            placeholder: TEXT.search,
+            'aria-label': TEXT.search,
+            disabled: !canEdit,
+            onChange: event => setQuery(event.target.value),
+          }),
         ),
-        h('p', { className: 'sp-hint' }, TEXT.levels[preference.level].hint,
-          !isEntry && '。切回「仅入口」可继续使用原有勾选。'),
-        h('input', {
-          type: 'search',
-          className: 'sp-search',
-          value: query,
-          placeholder: TEXT.search,
-          'aria-label': TEXT.search,
-          disabled: !canEdit,
-          onChange: event => setQuery(event.target.value),
-        }),
+        h('p', { className: 'sp-hint' }, levelHint),
         systemControl,
       ),
       h('div', { className: 'sp-list', role: 'region', 'aria-label': '技能列表', tabIndex: 0 },
@@ -904,7 +1021,7 @@ function registerClient(ctx, React, runtime = {}) {
           createPortal: ReactDOM !== null && ReactDOM !== undefined && typeof ReactDOM.createPortal === 'function'
             ? ReactDOM.createPortal
             : undefined,
-          skillsZh: JSON.parse("{\"mma-contest-orchestrator\":{\"titleZh\":\"数学建模竞赛主控\",\"summaryZh\":\"从选题、建模、求解到论文与评审的竞赛全流程。\",\"aliases\":[\"数学建模\",\"竞赛\",\"美赛\",\"国赛\"]},\"mma-story\":{\"titleZh\":\"网文写作工具箱\",\"summaryZh\":\"按需求路由到写作、拆解、审稿等网文技能。\",\"aliases\":[\"小说\",\"网文\",\"写作\"]},\"office\":{\"titleZh\":\"办公文档处理\",\"summaryZh\":\"创建或编辑 Word、Excel、PPT，并查看 PDF。\",\"aliases\":[\"表格\",\"幻灯片\",\"文档\",\"PDF\"],\"group\":\"extension\"},\"ppt-master\":{\"titleZh\":\"演示文稿制作\",\"summaryZh\":\"生成可编辑的 PPTX，或重建、美化现有幻灯片。\",\"aliases\":[\"PPT\",\"幻灯片\",\"课件\"],\"group\":\"extension\"},\"dsh-doc\":{\"titleZh\":\"DSH 使用与插件文档\",\"summaryZh\":\"查询 DSH 功能、设置和插件开发文档。\",\"aliases\":[\"插件\",\"文档\",\"harness\"],\"group\":\"extension\"},\"mma-web-access\":{\"titleZh\":\"联网与网页操作\",\"summaryZh\":\"搜索、抓取网页，处理需要登录的站点。\",\"aliases\":[\"搜索\",\"抓取\",\"登录\",\"浏览器\"],\"group\":\"extension\"},\"humanizer\":{\"titleZh\":\"写作去 AI 腔\",\"summaryZh\":\"改写文本，去掉模板腔和 AI 写作痕迹。\",\"aliases\":[\"去AI味\",\"改写\",\"润色\"],\"group\":\"extension\"},\"video-notes\":{\"titleZh\":\"视频笔记\",\"summaryZh\":\"把视频链接转成带关键截图的 Markdown 总结。\",\"aliases\":[\"视频总结\",\"BV\",\"b站\"],\"group\":\"extension\"},\"grill-me\":{\"titleZh\":\"方案拷问\",\"summaryZh\":\"连环追问，把方案里没想清的分支问明白。\",\"aliases\":[\"拷问\",\"追问\",\"压力测试\"],\"group\":\"extension\"},\"mmz-workflow-orchestrator\":{\"titleZh\":\"建模工作流编排\",\"summaryZh\":\"检查建模工作区状态，判断阶段并给出下一步动作。\",\"aliases\":[\"建模流程\",\"进度\",\"下一步\"],\"group\":\"extension\"},\"diagnose-windows-sandbox-acl\":{\"titleZh\":\"Windows 沙箱权限诊断\",\"summaryZh\":\"排查目录读写失败是否由 Windows 文件权限引起。\",\"aliases\":[\"ACL\",\"权限不足\",\"拒绝访问\"],\"group\":\"system\"},\"mma-skill-audit-cleanup\":{\"titleZh\":\"技能库审计清理\",\"summaryZh\":\"按真实使用记录盘点技能，产出归档与清理建议。\",\"aliases\":[\"技能清理\",\"技能盘点\",\"技能太多\"],\"group\":\"system\"},\"office-docx\":{\"titleZh\":\"Word 文档\",\"summaryZh\":\"生成或修改 docx 文档，排版正文与标题。\",\"aliases\":[\"Word\",\"docx\"],\"group\":\"system\"},\"office-pptx\":{\"titleZh\":\"PPT 演示文稿\",\"summaryZh\":\"生成或修改 pptx 幻灯片与版式。\",\"aliases\":[\"PPTX\",\"演示稿\"],\"group\":\"system\"},\"office-xlsx\":{\"titleZh\":\"Excel 表格\",\"summaryZh\":\"生成或修改 xlsx 表格、公式与图表。\",\"aliases\":[\"Excel\",\"xlsx\"],\"group\":\"system\"},\"mma-story-long-write\":{\"titleZh\":\"长篇续写\",\"summaryZh\":\"按设定和大纲续写长篇小说章节。\",\"aliases\":[\"长篇\",\"续写\"],\"group\":\"system\"},\"mma-story-long-analyze\":{\"titleZh\":\"长篇拆解\",\"summaryZh\":\"拆解长篇小说的结构、节奏和人物线。\",\"aliases\":[\"拆书\",\"长篇分析\"],\"group\":\"system\"}}"),
+          skillsZh: JSON.parse("{\"mma-contest-orchestrator\":{\"titleZh\":\"数学建模竞赛主控\",\"summaryZh\":\"从选题、建模、求解到论文与评审的竞赛全流程。\",\"aliases\":[\"数学建模\",\"竞赛\",\"美赛\",\"国赛\"]},\"mma-story\":{\"titleZh\":\"网文写作工具箱\",\"summaryZh\":\"按需求路由到写作、拆解、审稿等网文技能。\",\"aliases\":[\"小说\",\"网文\",\"写作\"]},\"office\":{\"titleZh\":\"办公文档处理\",\"summaryZh\":\"创建或编辑 Word、Excel、PPT，并查看 PDF。\",\"descriptionZh\":\"创建或编辑 Office 文件；查看 Office 文件和 PDF。在渲染、转换或重算之前先加载，才能启用 office_render、office_convert 和 office_recalculate 这几个下一步工具。\",\"aliases\":[\"表格\",\"幻灯片\",\"文档\",\"PDF\"],\"group\":\"extension\"},\"ppt-master\":{\"titleZh\":\"演示文稿制作\",\"summaryZh\":\"生成可编辑的 PPTX，或重建、美化现有幻灯片。\",\"descriptionZh\":\"由 AI 驱动的演示文稿工作流：生成可编辑的 PPTX 文稿与幻灯片，还原页面视觉，建立可复用的品牌/风格/版式/整套文稿工作区，填充原生 PPTX 模板，并增强已完成的 PPTX 文件。当用户要求创建、生成、还原、重新生成、美化、重新设计、套模板、填充或增强一份演示文稿、PPT、PPTX、幻灯片或课件（包括为其添加旁白或动画），要求做成带旁白或自动播放的演示视频，或提到 ppt-master 时使用。\",\"aliases\":[\"PPT\",\"幻灯片\",\"课件\"],\"group\":\"extension\"},\"dsh-doc\":{\"titleZh\":\"DSH 使用与插件文档\",\"summaryZh\":\"查询 DSH 功能、设置和插件开发文档。\",\"descriptionZh\":\"当任务需要关于 DeepSeek Harness（DSH）本身的事实时使用，例如运行中的安装里某个功能、设置、插件、代理预设、工具或 Cordis API 是怎么工作的；当用户要求设计、评审、构建、安装、启用或调试 DSH 插件、bundle、MCP 连接、代理预设、插件图标或详情页，或 DSH 工具定义与 skill 时；以及把插件或 profile 升级到新版 DSH 时使用。加载它不会授予修改文件或 profile 的权限。\",\"aliases\":[\"插件\",\"文档\",\"harness\"],\"group\":\"extension\"},\"mma-web-access\":{\"titleZh\":\"联网与网页操作\",\"summaryZh\":\"搜索、抓取网页，处理需要登录的站点。\",\"aliases\":[\"搜索\",\"抓取\",\"登录\",\"浏览器\"],\"group\":\"extension\"},\"humanizer\":{\"titleZh\":\"写作去 AI 腔\",\"summaryZh\":\"改写文本，去掉模板腔和 AI 写作痕迹。\",\"aliases\":[\"去AI味\",\"改写\",\"润色\"],\"group\":\"extension\"},\"video-notes\":{\"titleZh\":\"视频笔记\",\"summaryZh\":\"把视频链接转成带关键截图的 Markdown 总结。\",\"aliases\":[\"视频总结\",\"BV\",\"b站\"],\"group\":\"extension\"},\"grill-me\":{\"titleZh\":\"方案拷问\",\"summaryZh\":\"连环追问，把方案里没想清的分支问明白。\",\"aliases\":[\"拷问\",\"追问\",\"压力测试\"],\"group\":\"extension\"},\"mmz-workflow-orchestrator\":{\"titleZh\":\"建模工作流编排\",\"summaryZh\":\"检查建模工作区状态，判断阶段并给出下一步动作。\",\"descriptionZh\":\"检查数学建模工作区，按子问题评估精简门禁或提交门禁，更新机器可读的清单文件，判定改动影响范围，并给出唯一的下一个动作，不重复下游已经完成的工作。\",\"aliases\":[\"建模流程\",\"进度\",\"下一步\"],\"group\":\"extension\"},\"diagnose-windows-sandbox-acl\":{\"titleZh\":\"Windows 沙箱权限诊断\",\"summaryZh\":\"排查目录读写失败是否由 Windows 文件权限引起。\",\"descriptionZh\":\"在 Windows 上遇到意料之外的 DSH 沙箱访问拒绝时使用：工作区写入或列目录失败，或者本该能读的路径读不到。内置命令会检查该路径及其每一级父目录，并在同一次运行里修掉它能证明的 ACL 问题。预期内的沙箱限制拒绝不需要修 ACL。\",\"aliases\":[\"ACL\",\"权限不足\",\"拒绝访问\"],\"group\":\"system\"},\"mma-skill-audit-cleanup\":{\"titleZh\":\"技能库审计清理\",\"summaryZh\":\"按真实使用记录盘点技能，产出归档与清理建议。\",\"aliases\":[\"技能清理\",\"技能盘点\",\"技能太多\"],\"group\":\"system\"},\"office-docx\":{\"titleZh\":\"Word 文档\",\"summaryZh\":\"生成或修改 docx 文档，排版正文与标题。\",\"aliases\":[\"Word\",\"docx\"],\"group\":\"system\"},\"office-pptx\":{\"titleZh\":\"PPT 演示文稿\",\"summaryZh\":\"生成或修改 pptx 幻灯片与版式。\",\"aliases\":[\"PPTX\",\"演示稿\"],\"group\":\"system\"},\"office-xlsx\":{\"titleZh\":\"Excel 表格\",\"summaryZh\":\"生成或修改 xlsx 表格、公式与图表。\",\"aliases\":[\"Excel\",\"xlsx\"],\"group\":\"system\"},\"mma-story-long-write\":{\"titleZh\":\"长篇续写\",\"summaryZh\":\"按设定和大纲续写长篇小说章节。\",\"aliases\":[\"长篇\",\"续写\"],\"group\":\"system\"},\"mma-story-long-analyze\":{\"titleZh\":\"长篇拆解\",\"summaryZh\":\"拆解长篇小说的结构、节奏和人物线。\",\"aliases\":[\"拆书\",\"长篇分析\"],\"group\":\"system\"}}"),
         })
       },
     }
