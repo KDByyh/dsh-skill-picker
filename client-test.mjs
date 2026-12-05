@@ -39,6 +39,9 @@ assert.ok(PANEL_CSS.includes('.sp-segments'))
 assert.ok(PANEL_CSS.includes("dsh-sp[data-compact='true']"))
 assert.ok(PANEL_CSS.includes('var(--dsw-alias-bg-overlay)'))
 assert.ok(PANEL_CSS.includes('accent-color'))
+assert.ok(PANEL_CSS.includes('.sp-item-toggle'))
+assert.ok(PANEL_CSS.includes("grid-template-rows: 1fr"))
+assert.ok(!PANEL_CSS.includes('.sp-row-copy'), 'the old stacked row layout must not come back')
 ok('the panel stylesheet is namespaced and uses theme tokens only')
 
 const base = 'http://127.0.0.1:60680/'
@@ -82,7 +85,7 @@ ok('the chip counts only selected skills that still have a description')
 // Display dictionary: exact groups win, unknown skills stay user-facing, and a
 // query reaches the Chinese title, the alias and the collapsed group.
 const zh = {
-  office: { titleZh: '办公文档处理', summaryZh: '创建或编辑文档', aliases: ['表格'], group: 'extension' },
+  office: { titleZh: '办公文档处理', summaryZh: '创建或编辑文档', descriptionZh: '完整中文说明', aliases: ['表格'], group: 'extension' },
   'dsh-doc': { titleZh: 'DSH 文档', group: 'extension' },
   'diagnose-windows-sandbox-acl': { titleZh: '权限诊断', aliases: ['权限不足'], group: 'system' },
 }
@@ -107,6 +110,11 @@ assert.deepEqual(
 assert.deepEqual(findSkillGroups(roster, '表格', zh).extension.map(row => row.skill.name), ['office'])
 assert.deepEqual(findSkillGroups(roster, '权限不足', zh).system.map(row => row.skill.name), ['diagnose-windows-sandbox-acl'])
 assert.equal(findSkillGroups(roster, 'ＡＣＬ', zh).system.length, 1)
+assert.ok(findSkillGroups(roster, '完整中文说明', zh).extension.map(row => row.skill.name).includes('office'),
+  'the full Chinese translation widens the search')
+const officeRow = findSkillGroups(roster, '表格', zh).extension[0]
+assert.equal(officeRow.descriptionZh, '完整中文说明')
+assert.equal(officeRow.skill.name, 'office', 'the row still exposes the raw skill for selection and saving')
 const onlySystem = findSkillGroups(roster, 'ACL', zh)
 assert.equal(onlySystem.extension.length, 0)
 assert.equal(onlySystem.system.length, 1)

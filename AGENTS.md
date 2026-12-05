@@ -1,4 +1,4 @@
-# 接手：dsh-skill-picker（0.4.0，MVP 已实现）
+# 接手：dsh-skill-picker（0.5.0，紧凑行与完整中文说明已实现）
 
 写给下一个对话。这份文件假设你没有本次对话的历史，只按文件执行。
 
@@ -16,8 +16,8 @@
 
 ## 1. 一句话状态
 
-- 仓库 `E:\dsh-skill-picker`，分支 `main`，工作树干净，已推送 `origin/main`，版本 `0.4.0`（HEAD 见 `git log`）。
-- profile 以 `"dsh-skill-picker": "link:E:/dsh-skill-picker"` 挂载，`node_modules\dsh-skill-picker` 是指向仓库的 junction，包内 `version` 已是 `0.4.0`。
+- 版本 `0.5.0`。0.5.0 把每行改成约 38px 的紧凑行（勾选框只改选择、点行其余区域展开详情），新增词库可选字段 `descriptionZh`（完整中文说明），并补齐本机已装技能的中文条目。
+- 本机 profile 已用「插件 → 添加插件」链接到本仓库（`dsh-skill-picker@0.5.0`）。重启 DSH 后生效，客户端改动还要刷新页面（必要时 Ctrl+Shift+R）。
 - 功能面全部落地：`conversation.input.left` 的「技能」chip 和面板、`GET/PUT /dsh-skill-picker/state`、包装 `ctx.skills.snapshot` 按目录和会话裁描述。
 - 逻辑测试与打包检查全绿（2026-12-05 实跑，逐条 exit 0）。真实页面上的显示、点击、保存反馈**没有由 agent 验证**：本会话没有浏览器控制权。
 - 面板在 0.3.0 重做成独立样式表（`PANEL_CSS`）加分段控件；0.4.0 加中文词库、扩展/底层分组和折叠开关。几何和滚动行为用 headless Chrome 量过，同样不等于线上验证。
@@ -74,7 +74,7 @@
 | `cwd.mjs` | `canonicalCwd()`。UI 和 Host 共用这一个规范化函数，别再各写一份 |
 | `client-entry.mjs` | 浏览器侧源文件：chip、面板、`PANEL_CSS`、`panelAnchor()`、`findSkillGroups()` |
 | `client.js` | **生成物**，由 `scripts/build-client.mjs` 从 `client-entry.mjs` 产出，不要手改 |
-| `skills-zh.json` | 展示词库（中文短名、摘要、别名、`group`）。构建输入，被嵌进 `client.js`；不参与裁剪，也不进状态文件 |
+| `skills-zh.json` | 展示词库（中文短名、摘要、完整译文 `descriptionZh`、别名、`group`）。构建输入，被嵌进 `client.js`；不参与裁剪，也不进状态文件 |
 | `scripts/pack-check.mjs` | 按 `files` 打包、解压、逐个 import 入口 |
 | `test.mjs` / `route-test.mjs` / `client-test.mjs` / `smoke.mjs` | 17 / 24 / 10 / 13 项断言；`smoke.mjs` 需要能解析 `@deepseek-ai/schemastery` |
 | `measure.mjs` | 量目录字符数，不依赖 DSH |
@@ -95,7 +95,7 @@
 - `ctx.skills.list({ cwd, scope: agent })` 存在且**不经过**被包装的 `snapshot`，所以面板读到的是原始描述。`ctx.get('agents')?.get(sessionId)` 取不到时退回不带 scope 的调用，不抛错。
 - 客户端 slot `conversation.input.left` 在会话作用域，props 里有 `sessionId` 和 `useSessions`；cwd 用 `useSessions(s => s.byId[sessionId]?.cwd)` 取。覆盖层要 portal 到 `document.body`。
 - 主题 token 用 DSH 自己的：`--dsw-alias-bg-base`、`bg-layer-1`、`bg-layer-2`、`bg-overlay`（不透明）、`border-l1/l2`、`brand-primary`、`label-primary/secondary`、`state-error/idle/success/warn-primary`、`--dsw-specific-sidebar-fill`。
-- 本地 link 安装不会自动装 peerDependency。开发目录需要 `E:\dsh-skill-picker\node_modules\@deepseek-ai\schemastery` 这个 junction 指向 profile 里的同名包，Host 才能解析。`node_modules` 不提交。
+- 本地 link 安装不会自动装 peerDependency，而 profile 里是符号链接，Node 会按真实路径解析，所以依赖必须在**本仓库**的 `node_modules` 里。本机 `mklink /J` 被拒（Access is denied），改用手工复制这三个包：`@deepseek-ai/schemastery`、`@deepseek-ai/cosmokit`、`@standard-schema/spec`（都从 `%USERPROFILE%\.dsh\profiles\desktop\node_modules` 复制）。`node_modules` 不提交。
 
 ---
 
@@ -130,6 +130,8 @@
 | chip 注册进 `conversation.input.left`、生成物不漂移 | 逻辑通过 | `client-test.mjs`、`build-client --check` |
 | 面板布局（档位横排、不溢出、两种滚动模式） | 本地 headless 量过几何 | `.dsh-preview/panel-{wide,open,narrow,dark}.png` |
 | 中文展示、分组折叠、`inert`、单滚动区 | 本地 headless 量过几何 + 逻辑测试 | `client-test.mjs`、`.dsh-preview` |
+| 0.5.0 紧凑行、勾选与展开分离、`descriptionZh` 显示与搜索 | 逻辑通过（构建、样式断言、词库字段） | `client-test.mjs`、`build-client --check` |
+| 0.5.0 行高约 38px、展开动画、键盘与触屏行为 | **未验证** | 无真实页面或浏览器控制权 |
 | 打包后入口全部可 import | 通过 | `pack-check.mjs`（14 个文件） |
 | 真实页面：chip 显示、搜索、勾选、键盘、保存反馈、锁定提示 | **未验证** | 无浏览器控制权 |
 | Host 冷启动后首读、并发读写 | **未验证** | — |
@@ -141,10 +143,10 @@
 
 ## 7. 下一步（按顺序）
 
-1. 让用户刷新页面核验。旧样式按 Ctrl+Shift+R，仍是旧的就重启 DSH 再刷新。本机没有 `pnpm run dev:web` 监听，客户端改动不会热更新，只能重建产物后刷新。
+1. 用户确认后安装本仓库到 profile（先问），再刷新页面核验 0.5.0 的紧凑行与中文详情。旧样式按 Ctrl+Shift+R，仍是旧的就重启 DSH 再刷新。本机没有 `pnpm run dev:web` 监听，客户端改动不会热更新，只能重建产物后刷新。
 2. 走一遍人工清单（见第 10 节），把结果写回这份文件。不要凭推测把「未验证」改成「通过」。
 3. 确认 CI 首跑是否绿。`smoke.mjs` 和 `pack-check.mjs` 依赖本机 DSH 与 schemastery，所以没进 `test:ci`。
-4. 可选，需要用户点头才做：打 `v0.4.0` tag 和 GitHub Release、补仓库 description/topics、决定要不要去掉 `private` 发布到 npm。
+4. 可选，需要用户点头才做：打 `v0.5.0` tag 和 GitHub Release、补仓库 description/topics、决定要不要去掉 `private` 发布到 npm。
 
 ---
 
@@ -158,7 +160,7 @@
 
 ## 9. 安装、升级、回滚
 
-- 当前用本地 link 安装，profile 里是 `link:E:/dsh-skill-picker`。装/改 profile 前先问用户。
+- 本机 profile 已链接到本仓库的 `0.5.0`；改代码后重启 DSH 并刷新页面即可生效，不需要重新安装。
 - 安装走「插件 → 添加插件」，选这个目录的绝对路径。不要手动改 profile 的 `package.json`，不要覆盖 ASAR，不要把源码复制进 `node_modules`。
 - 改行为或清单就要升版本号，否则分不清装的是哪一份。README 里的版本号跟着改。
 - 装完必须再核一遍功能，不能只看工具说成功。

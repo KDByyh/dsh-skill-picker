@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Replace the stacked bilingual row with a ~38px compact row: the checkbox selects, the rest of the row is a disclosure button that expands the details, so reading a description can no longer change the selection.
+- Each row keeps its own expansion state, so filtering the list out, closing the panel or switching Session collapses it again without a global state array.
+- Add the optional `descriptionZh` field to `skills-zh.json`: the details region prefers the full Chinese translation, otherwise shows the summary explicitly labelled as a summary plus the author's original description, and says so when neither exists. The search now matches the translation too.
+- Fill in Chinese names, summaries and full translations for every skill installed in this profile: the memory, office and Univer families in addition to the existing entries.
+
 ## 0.4.0
 
 - Show a Chinese short name plus the original skill name and a one-line summary in the panel, driven by `skills-zh.json`. The dictionary is a build input embedded into `client.js`; it never changes which skills are described.

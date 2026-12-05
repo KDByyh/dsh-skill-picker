@@ -2,101 +2,195 @@
   "mma-contest-orchestrator": {
     "titleZh": "数学建模竞赛主控",
     "summaryZh": "从选题、建模、求解到论文与评审的竞赛全流程。",
+    "descriptionZh": "数学建模竞赛的总控技能：负责选题、问题分析、建模假设、求解求解、结果检验、论文撰写与赛前评审的完整流程，并把各阶段分派给下面的子技能。",
     "aliases": ["数学建模", "竞赛", "美赛", "国赛"]
   },
   "mma-story": {
     "titleZh": "网文写作工具箱",
     "summaryZh": "按需求路由到写作、拆解、审稿等网文技能。",
+    "descriptionZh": "网文写作的总入口：按你的需求把任务分派到续写、拆解、审稿等具体写作技能，本身不直接产出正文。",
     "aliases": ["小说", "网文", "写作"]
   },
   "office": {
     "titleZh": "办公文档处理",
     "summaryZh": "创建或编辑 Word、Excel、PPT，并查看 PDF。",
+    "descriptionZh": "处理 Office 文档的统一入口：创建、读取、编辑、校验和转换 Word、Excel、PowerPoint 文档，也可以查看 PDF。需要具体格式时再交给 office-docx、office-xlsx、office-pptx 或 univer 系列技能。",
     "aliases": ["表格", "幻灯片", "文档", "PDF"],
     "group": "extension"
   },
   "ppt-master": {
     "titleZh": "演示文稿制作",
     "summaryZh": "生成可编辑的 PPTX，或重建、美化现有幻灯片。",
+    "descriptionZh": "从零生成可编辑的 PPTX，或重建、美化、改版已有的幻灯片；负责页面结构、文字层级与视觉风格，产出的是可以直接放映的演示文稿。",
     "aliases": ["PPT", "幻灯片", "课件"],
     "group": "extension"
   },
   "dsh-doc": {
     "titleZh": "DSH 使用与插件文档",
     "summaryZh": "查询 DSH 功能、设置和插件开发文档。",
+    "descriptionZh": "回答 DeepSeek Harness 本身的问题：某个功能、设置、插件、工具、代理预设分别怎么工作，以及如何设计、安装、调试 DSH 插件和技能。只要问题涉及 DSH 的配置或插件机制，就先用它。",
     "aliases": ["插件", "文档", "harness"],
     "group": "extension"
   },
   "mma-web-access": {
     "titleZh": "联网与网页操作",
     "summaryZh": "搜索、抓取网页，处理需要登录的站点。",
+    "descriptionZh": "联网取资料：搜索、抓取网页正文、处理需要登录或需要点击才能展开的站点，适合查实时信息或把在线页面内容整理下来。",
     "aliases": ["搜索", "抓取", "登录", "浏览器"],
     "group": "extension"
   },
   "humanizer": {
     "titleZh": "写作去 AI 腔",
     "summaryZh": "改写文本，去掉模板腔和 AI 写作痕迹。",
+    "descriptionZh": "改写一段文本，去掉模板化句式、空泛过渡和明显的 AI 写作痕迹，让中文读起来更像真人自然写作，同时不改变原意。",
     "aliases": ["去AI味", "改写", "润色"],
     "group": "extension"
   },
   "video-notes": {
     "titleZh": "视频笔记",
     "summaryZh": "把视频链接转成带关键截图的 Markdown 总结。",
+    "descriptionZh": "把视频链接（例如 B 站视频）转成带时间点和关键截图的 Markdown 笔记，适合把讲座、教程、访谈整理成可检索的文字材料。",
     "aliases": ["视频总结", "BV", "b站"],
     "group": "extension"
   },
   "grill-me": {
     "titleZh": "方案拷问",
     "summaryZh": "连环追问，把方案里没想清的分支问明白。",
+    "descriptionZh": "对你的方案连环追问：逐个指出没想清的分支、没验证的假设和可能翻车的地方，适合在动手写代码或交方案之前先做一次压力测试。",
     "aliases": ["拷问", "追问", "压力测试"],
     "group": "extension"
   },
   "mmz-workflow-orchestrator": {
     "titleZh": "建模工作流编排",
     "summaryZh": "检查建模工作区状态，判断阶段并给出下一步动作。",
+    "descriptionZh": "检查数学建模工作区的当前状态，判断处在哪个阶段（选题、建模、求解、写作、评审），并给出下一步应该做什么。",
     "aliases": ["建模流程", "进度", "下一步"],
     "group": "extension"
   },
   "diagnose-windows-sandbox-acl": {
     "titleZh": "Windows 沙箱权限诊断",
     "summaryZh": "排查目录读写失败是否由 Windows 文件权限引起。",
+    "descriptionZh": "在 Windows 上遇到意外的文件读写失败、目录列不出来时使用：逐层检查目标路径及其父目录的权限，能证明是 ACL 问题时在同一次运行里修好。普通的沙箱边界拒绝不需要修权限。",
     "aliases": ["ACL", "权限不足", "拒绝访问"],
     "group": "system"
   },
   "mma-skill-audit-cleanup": {
     "titleZh": "技能库审计清理",
     "summaryZh": "按真实使用记录盘点技能，产出归档与清理建议。",
+    "descriptionZh": "按真实调用记录盘点技能库，找出长期没用、重复或命名混乱的技能，产出归档与清理建议，适合技能越装越多、选择困难的时候。",
     "aliases": ["技能清理", "技能盘点", "技能太多"],
     "group": "system"
   },
   "office-docx": {
     "titleZh": "Word 文档",
     "summaryZh": "生成或修改 docx 文档，排版正文与标题。",
+    "descriptionZh": "创建、读取、编辑和校验 Word 文档（.docx），负责标题层级、正文排版和样式；产出物是可直接打开的 docx 文件。",
     "aliases": ["Word", "docx"],
     "group": "system"
   },
   "office-pptx": {
     "titleZh": "PPT 演示文稿",
     "summaryZh": "生成或修改 pptx 幻灯片与版式。",
+    "descriptionZh": "创建、读取、编辑和校验 PowerPoint 演示文稿（.pptx），处理幻灯片内的文字、图片、表格与版式。",
     "aliases": ["PPTX", "演示稿"],
     "group": "system"
   },
   "office-xlsx": {
     "titleZh": "Excel 表格",
     "summaryZh": "生成或修改 xlsx 表格、公式与图表。",
+    "descriptionZh": "读取、创建、编辑和校验 Excel 工作簿（.xlsx），可写公式、图表和格式，重算后交付可用的表格文件。",
     "aliases": ["Excel", "xlsx"],
     "group": "system"
   },
   "mma-story-long-write": {
     "titleZh": "长篇续写",
     "summaryZh": "按设定和大纲续写长篇小说章节。",
+    "descriptionZh": "按已有设定、大纲和前文续写长篇小说章节，保持人物、时间线和伏笔一致。",
     "aliases": ["长篇", "续写"],
     "group": "system"
   },
   "mma-story-long-analyze": {
     "titleZh": "长篇拆解",
     "summaryZh": "拆解长篇小说的结构、节奏和人物线。",
+    "descriptionZh": "拆解长篇小说的结构、节奏、人物线和爽点分布，用于写续作前先看懂原作。",
     "aliases": ["拆书", "长篇分析"],
     "group": "system"
+  },
+  "memory-config": {
+    "titleZh": "记忆功能配置",
+    "summaryZh": "排查和调整 MemSearch 记忆的保存与索引行为。",
+    "descriptionZh": "关于 MemSearch 记忆功能的配置：该记什么、记到哪里、项目说明文件与用户画像文件怎么维护、索引出问题时怎么修、以及换版本后的兼容处理。",
+    "aliases": ["记忆设置", "MemSearch", "索引"],
+    "group": "extension"
+  },
+  "memory-recall": {
+    "titleZh": "查找以前的记录",
+    "summaryZh": "在过去的会话记忆里找相关决定和上下文。",
+    "descriptionZh": "当问题可能沿用以前的工作结论、决定或上下文时使用：检索 MemSearch 保存的历史记忆，找出相关记录再回答，避免凭空猜测。",
+    "aliases": ["记忆召回", "以前聊过", "历史记录"],
+    "group": "extension"
+  },
+  "memory-to-skill": {
+    "titleZh": "把流程沉淀成技能",
+    "summaryZh": "把刚做过或过去做过的工作流做成可复用技能。",
+    "descriptionZh": "把记忆里的工作流提炼成可重复使用的技能：整理步骤、补上触发条件，生成技能文件并安装，适合刚完成一套流程、想下次直接复用的时候。",
+    "aliases": ["生成技能", "沉淀技能", "封装流程"],
+    "group": "extension"
+  },
+  "univer": {
+    "titleZh": "Univer 工作目录",
+    "summaryZh": "创建、编辑、导入导出多单元 .univer 文件。",
+    "descriptionZh": "Univer 的统一入口：创建、查看、编辑、导入导出包含表格、文档、幻灯片、数据库、画布等多类内容的 .univer 文件，并负责各单元之间的协作与交接。",
+    "aliases": ["univer 文件", "多单元"],
+    "group": "extension"
+  },
+  "univer-sheet": {
+    "titleZh": "Univer 表格",
+    "summaryZh": "编辑表格数据、公式、图表与格式。",
+    "descriptionZh": "编辑 Univer 表格单元：写入数值与公式、设置格式、做图表、筛选、透视和校验，并支持 xlsx、csv 导入导出。",
+    "aliases": ["电子表格", "公式", "透视表"],
+    "group": "extension"
+  },
+  "univer-doc": {
+    "titleZh": "Univer 文档",
+    "summaryZh": "编写带标题、表格、页眉页脚的长文档。",
+    "descriptionZh": "编写 Univer 文档单元：标题层级、富文本、列表、表格、图片、页眉页脚与分页，可导入导出 docx，适合正式报告和长文档。",
+    "aliases": ["长文档", "排版", "报告"],
+    "group": "extension"
+  },
+  "univer-slide": {
+    "titleZh": "Univer 幻灯片",
+    "summaryZh": "制作和改版演示文稿的页面与版式。",
+    "descriptionZh": "制作和改版 Univer 幻灯片单元：页面结构、图形、文字、表格、图表和过渡效果，每页可编译校验，支持 pptx 导入导出。",
+    "aliases": ["演示文稿", "页面版式"],
+    "group": "extension"
+  },
+  "univer-base": {
+    "titleZh": "Univer 数据库",
+    "summaryZh": "建表、字段、记录、视图和公式。",
+    "descriptionZh": "操作 Univer 数据库单元：建表和字段、录入记录、配置视图、写公式字段，并支持导入导出，适合结构化的清单与台账。",
+    "aliases": ["数据表", "台账", "记录"],
+    "group": "extension"
+  },
+  "univer-board": {
+    "titleZh": "Univer 画布",
+    "summaryZh": "在画布上摆图形、连线、图片和图表。",
+    "descriptionZh": "在 Univer 画布单元上排版：图形、文字、连线路由、图片和原生图表，适合流程图、思维导图和看板。",
+    "aliases": ["看板", "流程图", "白板"],
+    "group": "extension"
+  },
+  "univer-cross-unit-formula": {
+    "titleZh": "跨单元公式",
+    "summaryZh": "让一个单元读取另一个单元的表格数据。",
+    "descriptionZh": "编写和校验跨单元公式：让表格单元格或图形读取同一 .univer 文件里另一个单元的区域或数据表字段，适合汇总页和仪表盘。",
+    "aliases": ["跨表格引用", "联动"],
+    "group": "extension"
+  },
+  "univer-embed": {
+    "titleZh": "嵌入其他单元",
+    "summaryZh": "在一个单元里显示另一个单元的内容。",
+    "descriptionZh": "把一个 Univer 单元嵌进另一个单元：让文档、幻灯片、表格或看板直接展示同一文件里其他单元的内容，适合做汇总报告和仪表盘。",
+    "aliases": ["嵌入", "引用内容"],
+    "group": "extension"
   }
 }
