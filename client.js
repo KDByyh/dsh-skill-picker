@@ -363,33 +363,36 @@ function createChip(React, runtime = {}) {
         return
       }
       const rect = element.getBoundingClientRect()
-      const width = Math.min(360, Math.max(240, win.innerWidth - 16))
-      setAnchor({
-        left: Math.max(8, Math.min(rect.left, win.innerWidth - width - 8)),
-        bottom: Math.max(8, win.innerHeight - rect.top + 8),
-        width,
-      })
+      setAnchor(panelAnchor(rect, { width: win.innerWidth, height: win.innerHeight }))
       setOpen(true)
       if (!savingRef.current) void loadState(true)
     }, [getWindow, loadState])
 
     React.useEffect(() => {
       if (!open) return undefined
+      const win = getWindow()
       const document0 = getDocument()
-      if (document0 === undefined) return undefined
+      if (win === undefined || document0 === undefined) return undefined
+      const onResize = () => {
+        const element = buttonRef.current
+        if (element === null || element === undefined) return
+        setAnchor(panelAnchor(element.getBoundingClientRect(), { width: win.innerWidth, height: win.innerHeight }))
+      }
       const onPointerDown = (event) => {
         const target = event.target
         if (panelRef.current?.contains(target) === true || buttonRef.current?.contains(target) === true) return
         setOpen(false)
       }
       const onKeyDown = (event) => { if (event.key === 'Escape') setOpen(false) }
+      win.addEventListener('resize', onResize)
       document0.addEventListener('pointerdown', onPointerDown, true)
       document0.addEventListener('keydown', onKeyDown)
       return () => {
+        win.removeEventListener('resize', onResize)
         document0.removeEventListener('pointerdown', onPointerDown, true)
         document0.removeEventListener('keydown', onKeyDown)
       }
-    }, [open, getDocument])
+    }, [open, getWindow, getDocument])
 
     React.useEffect(() => {
       if (!open && wasOpenRef.current) buttonRef.current?.focus?.()
@@ -453,84 +456,86 @@ function createChip(React, runtime = {}) {
           style: closeStyle,
         }, '×'),
       ]),
-      h('div', { key: 'safe', style: safeStyle }, TEXT.noDisable),
-      !hasCwd
-        ? h('div', { key: 'nocwd', style: lockStyle }, TEXT.cwdMissing)
-        : locked === null
-          ? null
-          : h('div', { key: 'lock', style: lockStyle }, [
-            h('strong', { key: 'a' }, `${TEXT.locked}（${TEXT.levels[locked.level]?.label ?? locked.level}）`),
-            h('div', { key: 'b', style: { marginTop: '3px' } }, TEXT.lockedDetail),
-            preference.level === locked.level
-              ? null
-              : h('div', { key: 'c', style: { marginTop: '3px' } },
-                `待此目录的新会话生效：${TEXT.levels[preference.level]?.label ?? preference.level}`),
-          ]),
-      h('div', { key: 'levels', role: 'radiogroup', 'aria-label': '技能描述档位', style: levelRowStyle }, LEVELS.map(level => h('label', {
-        key: level,
-        style: levelChoiceStyle(preference.level === level),
-        title: TEXT.levels[level].hint,
-      }, [
+      h('div', { key: 'body', style: bodyStyle }, [
+        h('div', { key: 'safe', style: safeStyle }, TEXT.noDisable),
+        !hasCwd
+          ? h('div', { key: 'nocwd', style: lockStyle }, TEXT.cwdMissing)
+          : locked === null
+            ? null
+            : h('div', { key: 'lock', style: lockStyle }, [
+              h('strong', { key: 'a' }, `${TEXT.locked}（${TEXT.levels[locked.level]?.label ?? locked.level}）`),
+              h('div', { key: 'b', style: { marginTop: '3px' } }, TEXT.lockedDetail),
+              preference.level === locked.level
+                ? null
+                : h('div', { key: 'c', style: { marginTop: '3px' } },
+                  `待此目录的新会话生效：${TEXT.levels[preference.level]?.label ?? preference.level}`),
+            ]),
+        h('div', { key: 'levels', role: 'radiogroup', 'aria-label': '技能描述档位', style: levelRowStyle }, LEVELS.map(level => h('label', {
+          key: level,
+          style: levelChoiceStyle(preference.level === level),
+          title: TEXT.levels[level].hint,
+        }, [
+          h('input', {
+            key: 'r',
+            type: 'radio',
+            name: `skill-picker-level-${sessionId}`,
+            checked: preference.level === level,
+            disabled: !canEdit,
+            onChange: () => {
+              const current = preferenceRef.current
+              save({ level, described: current.described })
+            },
+            style: radioStyle,
+          }),
+          h('span', { key: 'l', style: levelLabelStyle }, TEXT.levels[level].label),
+        ]))),
+        h('div', { key: 'levelHint', style: levelHintLineStyle }, TEXT.levels[preference.level].hint),
+        h('div', { key: 'editHint', style: editHintStyle }, TEXT.editHint),
         h('input', {
-          key: 'r',
-          type: 'radio',
-          name: `skill-picker-level-${sessionId}`,
-          checked: preference.level === level,
+          key: 'q',
+          type: 'search',
+          value: query,
+          placeholder: TEXT.search,
+          autoFocus: true,
           disabled: !canEdit,
-          onChange: () => {
-            const current = preferenceRef.current
-            save({ level, described: current.described })
-          },
-          style: { accentColor: 'var(--dsw-alias-brand-primary, currentColor)' },
+          onChange: event => setQuery(event.target.value),
+          style: searchStyle,
         }),
-        h('span', { key: 'l', style: { fontWeight: 500 } }, TEXT.levels[level].label),
-        h('span', { key: 'h', style: hintStyle }, TEXT.levels[level].hint),
-      ]))),
-      h('div', { key: 'editHint', style: hintStyle }, TEXT.editHint),
-      h('input', {
-        key: 'q',
-        type: 'search',
-        value: query,
-        placeholder: TEXT.search,
-        autoFocus: true,
-        disabled: !canEdit,
-        onChange: event => setQuery(event.target.value),
-        style: searchStyle,
-      }),
-      h('div', { key: 'list', style: listStyle }, !loaded
-        ? error !== null
-          ? h('div', { key: 'loaderr', style: hintStyle }, `${TEXT.loadFailed}: ${error}`)
-          : h('div', { key: 'loading', style: hintStyle }, hasCwd ? TEXT.loading : TEXT.cwdMissing)
-        : skills.length === 0
-          ? h('div', { key: 'none', style: hintStyle }, TEXT.listEmpty)
-          : visible.length === 0
-            ? h('div', { key: 'nomatch', style: hintStyle }, TEXT.empty)
-            : visible.map(skill => h('label', {
-              key: skill.name,
-              style: rowStyle(preference.level),
-              title: skill.description === '' ? skill.name : skill.description,
-            }, [
-              h('input', {
-                key: 'c',
-                type: 'checkbox',
-                disabled: !canEdit || preference.level !== 'entry',
-                checked: preference.described.includes(skill.name),
-                'aria-label': skill.name,
-                onChange: event => {
-                  const current = preferenceRef.current
-                  save({
-                    level: current.level,
-                    described: setDescribed(current.described, skill.name, event.target.checked),
-                  })
-                },
-              }),
-              h('span', { key: 'n', style: nameStyle }, skill.name),
-              preference.described.includes(skill.name)
-                ? h('span', { key: 'd', style: badgeStyle }, TEXT.described)
-                : skill.description === ''
-                  ? h('span', { key: 'nd', style: hintStyle }, TEXT.noDescription)
-                  : null,
-            ]))),
+        h('div', { key: 'list', style: listStyle }, !loaded
+          ? error !== null
+            ? h('div', { key: 'loaderr', style: hintStyle }, `${TEXT.loadFailed}: ${error}`)
+            : h('div', { key: 'loading', style: hintStyle }, hasCwd ? TEXT.loading : TEXT.cwdMissing)
+          : skills.length === 0
+            ? h('div', { key: 'none', style: hintStyle }, TEXT.listEmpty)
+            : visible.length === 0
+              ? h('div', { key: 'nomatch', style: hintStyle }, TEXT.empty)
+              : visible.map(skill => h('label', {
+                key: skill.name,
+                style: rowStyle(preference.level),
+                title: skill.description === '' ? skill.name : skill.description,
+              }, [
+                h('input', {
+                  key: 'c',
+                  type: 'checkbox',
+                  disabled: !canEdit || preference.level !== 'entry',
+                  checked: preference.described.includes(skill.name),
+                  'aria-label': skill.name,
+                  onChange: event => {
+                    const current = preferenceRef.current
+                    save({
+                      level: current.level,
+                      described: setDescribed(current.described, skill.name, event.target.checked),
+                    })
+                  },
+                }),
+                h('span', { key: 'n', style: nameStyle }, skill.name),
+                preference.described.includes(skill.name)
+                  ? h('span', { key: 'd', style: badgeStyle }, TEXT.described)
+                  : skill.description === ''
+                    ? h('span', { key: 'nd', style: hintStyle }, TEXT.noDescription)
+                    : null,
+              ]))),
+      ]),
       h('div', { key: 'foot', style: footStyle }, [
         error === null
           ? null
@@ -578,19 +583,43 @@ function chipStyle(active) {
   }
 }
 
+/**
+ * Place the popover above the chip when there is room, otherwise below it, and
+ * never taller than the side it occupies.
+ * @param rect - the chip's bounding rect, in CSS pixels.
+ * @param viewport - `innerWidth` and `innerHeight`, in CSS pixels.
+ * @returns absolute placement plus a hard pixel `maxHeight`.
+ */
+function panelAnchor(rect, viewport) {
+  const gap = 8
+  const margin = 8
+  const width = Math.min(360, Math.max(240, viewport.width - 16))
+  const left = Math.max(margin, Math.min(rect.left, viewport.width - width - margin))
+  const spaceAbove = rect.top - gap - margin
+  const spaceBelow = viewport.height - rect.bottom - gap - margin
+  const below = spaceAbove < 320 && spaceBelow > spaceAbove
+  const maxHeight = Math.min(560, Math.max(120, below ? spaceBelow : spaceAbove))
+  return below
+    ? { left, width, top: rect.bottom + gap, maxHeight }
+    : { left, width, bottom: viewport.height - rect.top + gap, maxHeight }
+}
+
 function panelStyle(anchor) {
   return {
     position: 'fixed',
     left: `${anchor?.left ?? 12}px`,
-    bottom: `${anchor?.bottom ?? 60}px`,
+    ...(typeof anchor?.top === 'number'
+      ? { top: `${anchor.top}px` }
+      : { bottom: `${anchor?.bottom ?? 60}px` }),
     width: `${anchor?.width ?? 360}px`,
     maxWidth: 'calc(100vw - 16px)',
     boxSizing: 'border-box',
-    maxHeight: 'min(560px, 78vh)',
+    maxHeight: `${anchor?.maxHeight ?? 560}px`,
     display: 'flex',
     flexDirection: 'column',
     gap: '8px',
     padding: '12px',
+    overflow: 'hidden',
     color: LABEL,
     background: OVERLAY,
     border: `1px solid ${BORDER}`,
@@ -601,29 +630,51 @@ function panelStyle(anchor) {
   }
 }
 
+// The panel clips to its maxHeight, so the middle section owns the scrollbar.
+const bodyStyle = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+  flex: '1 1 auto',
+  minHeight: 0,
+  overflowY: 'auto',
+  overflowX: 'hidden',
+  overscrollBehavior: 'contain',
+  paddingRight: '2px',
+}
+
 const headStyle = { display: 'flex', alignItems: 'flex-start', gap: '8px' }
 const titleStyle = { fontSize: '13px', fontWeight: 600 }
 const hintStyle = { fontSize: '11px', lineHeight: '1.4', color: MUTED }
 const closeStyle = { marginLeft: 'auto', border: 'none', background: 'transparent', color: MUTED, cursor: 'pointer', fontSize: '16px', lineHeight: '1' }
-const safeStyle = { fontSize: '11px', lineHeight: '1.45', color: MUTED, padding: '6px 8px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-1, rgba(127,127,127,.08))' }
-const lockStyle = { padding: '7px 8px', borderRadius: '8px', background: 'color-mix(in srgb, var(--dsw-alias-state-warn-primary, #b45309) 14%, transparent)', color: 'var(--dsw-alias-state-warn-primary, #b45309)', lineHeight: '1.45' }
-const levelRowStyle = { display: 'flex', flexDirection: 'column', gap: '6px' }
+const safeStyle = { flexShrink: 0, fontSize: '11px', lineHeight: '1.45', color: MUTED, padding: '6px 8px', borderRadius: '8px', background: 'var(--dsw-alias-bg-layer-1, rgba(127,127,127,.08))' }
+const lockStyle = { flexShrink: 0, padding: '7px 8px', borderRadius: '8px', background: 'color-mix(in srgb, var(--dsw-alias-state-warn-primary, #b45309) 14%, transparent)', color: 'var(--dsw-alias-state-warn-primary, #b45309)', lineHeight: '1.45' }
+const levelRowStyle = { flexShrink: 0, display: 'flex', gap: '6px' }
+
+// Three equal cells; the hint for the active cell sits below the group, which
+// keeps the skill list in view on short windows.
+const radioStyle = { flexShrink: 0, margin: 0, accentColor: BRAND }
+const levelLabelStyle = { fontWeight: 500, lineHeight: '1.2', whiteSpace: 'nowrap' }
+const levelHintLineStyle = { flexShrink: 0, ...hintStyle }
+const editHintStyle = { flexShrink: 0, ...hintStyle }
 
 function levelChoiceStyle(active) {
   return {
-    display: 'grid',
-    gridTemplateColumns: '16px auto',
-    gridTemplateRows: 'auto auto',
-    columnGap: '6px',
+    flex: '1 1 0',
+    display: 'flex',
     alignItems: 'center',
-    padding: '6px 8px',
+    justifyContent: 'center',
+    gap: '6px',
+    padding: '7px 4px',
     border: `1px solid ${active ? BRAND : BORDER}`,
     borderRadius: '8px',
+    background: active ? `color-mix(in srgb, ${BRAND} 12%, transparent)` : 'transparent',
     cursor: 'pointer',
   }
 }
 
 const searchStyle = {
+  flexShrink: 0,
   height: '28px',
   padding: '0 8px',
   color: LABEL,
@@ -633,7 +684,7 @@ const searchStyle = {
   fontSize: '12px',
 }
 
-const listStyle = { display: 'flex', flexDirection: 'column', gap: '2px', overflowY: 'auto', minHeight: '80px', maxHeight: '260px' }
+const listStyle = { flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '2px', minHeight: '60px' }
 
 function rowStyle(level) {
   return {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Fix the level options: the hint had landed in the radio's 16px grid column and wrapped one character per line. The three levels are now one compact row, with the active level's hint below it.
+- Keep the panel inside the window: its height is capped to the space above the chip and the body scrolls, so options and the skill list no longer spill over the composer.
+- Re-anchor the panel when the window is resized.
+
 ## 0.2.0
 
 - Add the composer chip and panel for choosing detail level and described skills.

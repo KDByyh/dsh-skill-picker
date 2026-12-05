@@ -18,6 +18,7 @@ import {
   estimateTokens,
   normalizePreference,
   normalizeState,
+  panelAnchor,
   setDescribed,
   stateUrl,
 } from './client-entry.mjs'
@@ -67,6 +68,28 @@ assert.equal(describedCount(skills, { level: 'names', described: ['a'] }), 0)
 assert.deepEqual(effectiveSelection({ level: 'entry', described: [] }, { level: 'names', described: [] }), { level: 'names', described: [] })
 assert.deepEqual(effectiveSelection({ level: 'entry', described: [] }, null), { level: 'entry', described: [] })
 ok('the chip counts only selected skills that still have a description')
+
+// Popover placement: above while there is room, below when the chip is high on
+// the page, and never taller than the side it takes.
+assert.deepEqual(
+  panelAnchor({ left: 100, top: 600, bottom: 626 }, { width: 1000, height: 800 }),
+  { left: 100, width: 360, bottom: 208, maxHeight: 560 },
+)
+assert.deepEqual(
+  panelAnchor({ left: 100, top: 200, bottom: 226 }, { width: 1000, height: 800 }),
+  { left: 100, width: 360, top: 234, maxHeight: 558 },
+)
+assert.deepEqual(
+  panelAnchor({ left: 100, top: 100, bottom: 120 }, { width: 1000, height: 400 }),
+  { left: 100, width: 360, top: 128, maxHeight: 264 },
+)
+assert.deepEqual(
+  panelAnchor({ left: 900, top: 600, bottom: 626 }, { width: 1000, height: 800 }),
+  { left: 632, width: 360, bottom: 208, maxHeight: 560 },
+)
+assert.equal(panelAnchor({ left: 0, top: 600, bottom: 626 }, { width: 200, height: 800 }).width, 240)
+assert.equal(panelAnchor({ left: 0, top: 600, bottom: 626 }, { width: 300, height: 800 }).left, 8)
+ok('popover placement flips below, stays inside the viewport, and caps its height')
 
 assert.equal(estimateChars(skills, 'full', []), (1 + 8 + 3) + (1 + 8) + (1 + 8 + 5))
 assert.equal(estimateChars(skills, 'names', ['a', 'c']), 3 * 9)
