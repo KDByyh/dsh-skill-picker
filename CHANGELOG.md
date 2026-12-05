@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- Complete the display dictionary: every entry now carries a faithful `descriptionZh`, so no installed skill falls back to its English description in the details region. Covers the 12 entries that only had a summary plus 11 newly documented skills (`memory-config`, `memory-recall`, `memory-to-skill`, `univer`, `univer-sheet`, `univer-doc`, `univer-slide`, `univer-base`, `univer-board`, `univer-cross-unit-formula`, `univer-embed`), for 28 entries in total.
+- Keep the five translations 0.5.0 already shipped verbatim; only add what was missing.
+
 ## 0.5.0
 
 - Replace the 86px bilingual row with a 38px bar: the checkbox only selects, the rest of the bar is a disclosure button that expands one row's details. Expanded rows use a `0fr → 1fr` grid fold and `inert` while closed; touch pointers get a 44px bar.

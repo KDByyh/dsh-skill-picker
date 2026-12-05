@@ -60,7 +60,7 @@
 
 ## 安装与回滚
 
-本包版本为 `0.5.0`。通过 DSH 的「插件 → 添加插件」选择这个目录的绝对路径安装。不要手动改 profile 的 `package.json`，也不要把源码复制进 profile 的 `node_modules`。本地目录安装后需要重启 DSH 才会加载新的 Host 和浏览器代码。
+本包版本为 `0.5.1`。通过 DSH 的「插件 → 添加插件」选择这个目录的绝对路径安装。不要手动改 profile 的 `package.json`，也不要把源码复制进 profile 的 `node_modules`。本地目录安装后需要重启 DSH 才会加载新的 Host 和浏览器代码。
 
 本地 link 安装不会把 peerDependency 自动装进这个目录。当前开发目录用 `node_modules\@deepseek-ai\schemastery` junction 指向 profile 里的同名包，Host 才能解析 `@deepseek-ai/schemastery`。删掉这个 junction 后，已安装的插件会在加载时找不到依赖。
 
