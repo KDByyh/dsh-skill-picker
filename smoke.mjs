@@ -161,7 +161,10 @@ const readJson = (res) => JSON.parse(res.body)
 
   const fresh = await registry.snapshot({ cwd: CWD, scope: { session: { header: { id: 's2' } } } })
   assert.ok(fresh.skills.every(skill => skill.description === ''))
-  ok('a new Session picks up the changed preference')
+  const s2State = response()
+  await registered.handler(request({ url: stateUrl('s2') }), s2State)
+  assert.deepEqual(readJson(s2State).locked, { level: 'names', described: [] })
+  ok('a new Session locks the changed preference it was built with')
 
   // The real call site always passes input.cwd; a caller that omits it must
   // still key the preference by the Session header's directory.

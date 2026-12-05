@@ -94,6 +94,7 @@ const plugin = registration.factory((specifier) => {
 })
 assert.deepEqual(plugin.inject, ['slots'])
 assert.equal(typeof plugin.apply, 'function')
+assert.equal(plugin.clientInject, undefined, 'the obsolete clientInject export must not survive')
 
 let registered
 plugin.apply({
