@@ -18,14 +18,14 @@
 
 | 状态 | 条数 | 含义 |
 | --- | --- | --- |
-| verified（建议，待确认） | 5 | 与本机来源逐句对应，维护者确认后转正 |
+| verified | 5 | 与本机来源逐句对应，2026-12-09 已确认 |
 | inferred | 12 | 改写：细节有丢失或补充 |
 | missing | 11 | 本机没有同名技能文档 |
 | stale | 0 | 首次审计，没有可比的旧指纹 |
 
-## 一、建议确认的 5 条
+## 一、已确认的 5 条（verified）
 
-这 5 条是 0.5.0 就有的完整译文，与来源描述逐句对应。
+这 5 条是 0.5.0 就有的完整译文，与来源描述逐句对应，维护者已确认。
 
 | 技能 | 分组 | 来源 | 指纹 |
 | --- | --- | --- | --- |
@@ -35,9 +35,9 @@
 | `mmz-workflow-orchestrator` | extension | 用户 `skills/mmz-workflow-orchestrator/SKILL.md` | f387f2b6a812a999 |
 | `diagnose-windows-sandbox-acl` | system | 内置 `dsh-sandbox-windows-acl/assets/diagnose-windows-sandbox-acl/SKILL.md` | 9c616c78892daeae |
 
-## 二、12 条改写
+## 二、12 条改写（inferred）
 
-现有 `descriptionZh` 是本机技能的概述，不是原描述的翻译。括号里是丢掉或补上的内容。
+现有 `descriptionZh` 是本机技能的概述，不是原描述的翻译。括号里是丢掉或补上的内容。面板里这些条目先显示原描述，改写文本放在「未核对的中文说明」标题下。
 
 | 技能 | 来源 | 指纹 | 与来源的差异 |
 | --- | --- | --- | --- |
@@ -66,7 +66,7 @@ Get-Content "$env:USERPROFILE\.dsh\skills\mma-story\SKILL.md" -TotalCount 8
 
 `memory-config`、`memory-recall`、`memory-to-skill`、`univer`、`univer-sheet`、`univer-doc`、`univer-slide`、`univer-base`、`univer-board`、`univer-cross-unit-formula`、`univer-embed`。
 
-名字不存在的条目永远不会命中，不影响裁剪和勾选。留着它们会让词库看起来比实际覆盖更全，删掉则要重新加回。这一步需要先定方向。
+名字不存在的条目永远不会命中，不影响裁剪和勾选。处理方式（2026-12-09 定）：保留条目，面板只显示原名和「待补充」，不显示按名称猜的中文短名、摘要和说明。
 
 ## 四、复核触发与后续
 
@@ -84,10 +84,10 @@ $node = 'C:\Users\20475\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\
 
 内置包路径可用环境变量 `DSH_APP_ASAR` 覆盖；找不到时跳过内置技能并在 stderr 说明。脚本只写本仓库的 `paper/skills-zh-sources.json`，不改任何技能包。
 
-## 六、A1 待定的三件事
+## 六、A1 已定的三件事
 
-1. 上面 5 条 `verbatim` 是否确认为 `verified`。
-2. `inferred` 条目的展示：方法写的是「默认展示原始说明并标注待核对」，需要确定改写文本是否还显示、用什么标签。
-3. 11 条 `missing` 留还是删；留下时短名和摘要是否一起隐藏。
+1. 上面 5 条 `verbatim` 已确认为 `verified`；面板对它们单独显示译文。
+2. `inferred` 条目先显示原描述，改写文本放在「未核对的中文说明」标题下；`stale` 用「来源已变化，待复核的中文说明」。
+3. 11 条 `missing` 保留，面板只显示原名和「待补充」。
 
-代码侧现状：`scripts/build-client.mjs` 目前只校验 `titleZh`、`summaryZh`、`descriptionZh`、`aliases`、`group` 的类型，没有状态和来源字段；面板对 `descriptionZh` 一律优先显示，不看可信度。A1 要补的正是这两处。
+A1 已实现：`skills-zh.json` 只存展示文本，状态和来源来自本文件旁边的记录，构建时合并并校验；构建脚本在缺记录、状态非法，或 `verified`/`inferred`/`stale` 没有来源路径与指纹时报错。面板逻辑在 `client-entry.mjs` 的 `skillDetails()`，测试见 `client-test.mjs`。

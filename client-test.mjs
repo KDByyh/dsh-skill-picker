@@ -6,6 +6,7 @@
  *   node client-test.mjs
  */
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 
 import {
   ENTRY_ID,
@@ -142,15 +143,40 @@ assert.equal(translated.extension[0].descriptionZh, '创建或编辑办公文件
 assert.equal(baseGroups.extension.find(row => row.skill.name === 'unknown-skill').descriptionZh, undefined)
 ok('the display dictionary groups skills and widens search without touching the selection')
 
-// Expanded-row content: a full translation wins; otherwise the labelled short
-// summary plus the original text; nothing at all becomes an explicit note.
+// Expanded-row content: a reviewed translation stands alone; an unchecked
+// rewrite comes after the original description and carries its own label; a
+// skill with no local document says so instead of guessing from its name.
+assert.deepEqual(
+  skillDetails({ description: 'Do it', descriptionZh: '做它', summaryZh: '摘要', status: 'verified' }),
+  [{ kind: 'translation', text: '做它', zh: true }],
+)
 assert.deepEqual(
   skillDetails({ description: 'Do it', descriptionZh: '做它', summaryZh: '摘要' }),
   [{ kind: 'translation', text: '做它', zh: true }],
+  'a row without provenance keeps the pre-0.6 behavior',
 )
 assert.deepEqual(skillDetails({ description: 'Do it', summaryZh: '摘要' }), [
-  { kind: 'summary', label: TEXT.summaryLabel, text: '摘要', zh: true },
   { kind: 'original', label: TEXT.originalLabel, text: 'Do it', zh: false },
+  { kind: 'summary', label: TEXT.summaryLabel, text: '摘要', zh: true },
+])
+assert.deepEqual(skillDetails({ description: 'Do it', descriptionZh: '做它', status: 'inferred' }), [
+  { kind: 'original', label: TEXT.originalLabel, text: 'Do it', zh: false },
+  { kind: 'unverified', label: TEXT.unverifiedLabel, text: '做它', zh: true },
+])
+assert.deepEqual(skillDetails({ description: 'Do it', summaryZh: '摘要', status: 'inferred' }), [
+  { kind: 'original', label: TEXT.originalLabel, text: 'Do it', zh: false },
+  { kind: 'unverified', label: TEXT.unverifiedLabel, text: '摘要', zh: true },
+])
+assert.deepEqual(skillDetails({ description: 'Do it', descriptionZh: '做它', status: 'stale' }), [
+  { kind: 'original', label: TEXT.originalLabel, text: 'Do it', zh: false },
+  { kind: 'unverified', label: TEXT.staleLabel, text: '做它', zh: true },
+])
+assert.deepEqual(skillDetails({ description: 'Do it', descriptionZh: '做它', summaryZh: '摘要', status: 'missing' }), [
+  { kind: 'original', label: TEXT.originalLabel, text: 'Do it', zh: false },
+  { kind: 'pending', text: TEXT.pendingNote, zh: true },
+])
+assert.deepEqual(skillDetails({ descriptionZh: '做它', summaryZh: '摘要', status: 'missing' }), [
+  { kind: 'pending', text: TEXT.pendingNote, zh: true },
 ])
 assert.deepEqual(skillDetails({ description: 'Do it' }), [
   { kind: 'original', label: TEXT.originalLabel, text: 'Do it', zh: false },
@@ -159,7 +185,33 @@ assert.deepEqual(skillDetails({ description: '  ', descriptionZh: '   ', summary
   { kind: 'empty', text: TEXT.noDetails, zh: false },
 ])
 assert.deepEqual(skillDetails(), [{ kind: 'empty', text: TEXT.noDetails, zh: false }])
-ok('expanded rows prefer a full translation and never present a summary as the description')
+ok('expanded rows prefer a reviewed translation and label everything else')
+
+// The shipped dictionary and its provenance record must agree: the build
+// refuses to embed a translation whose status it cannot find.
+const dictionary = JSON.parse(await readFile(new URL('./skills-zh.json', import.meta.url), 'utf8'))
+const record = JSON.parse(await readFile(new URL('./paper/skills-zh-sources.json', import.meta.url), 'utf8'))
+const recorded = new Map(record.entries.map(entry => [entry.name, entry]))
+let verified = 0
+let inferred = 0
+let missing = 0
+for (const [name, meta] of Object.entries(dictionary)) {
+  const entry = recorded.get(name)
+  assert.ok(entry !== undefined, `${name} must have a provenance record`)
+  assert.ok(['verified', 'inferred', 'missing', 'stale'].includes(entry.status), `${name} has a valid status`)
+  if (entry.status === 'missing') {
+    assert.equal(entry.source, null, `${name} is missing and must not claim a source`)
+    missing += 1
+    continue
+  }
+  assert.ok(entry.source !== null && entry.source.path !== '' && entry.source.sha256 !== '', `${name} needs a source path and fingerprint`)
+  if (entry.status === 'verified') verified += 1
+  else inferred += 1
+  assert.equal(typeof meta.descriptionZh, 'string', `${name} keeps its Chinese text for display`)
+}
+assert.equal(verified + inferred + missing, Object.keys(dictionary).length)
+assert.equal(verified, 5, 'the five line-by-line translations are the reviewed ones')
+ok('every dictionary entry has a provenance record with a matching status')
 
 // Popover placement: above while there is room, below when the chip is high on
 // the page, and never taller than the side it takes.

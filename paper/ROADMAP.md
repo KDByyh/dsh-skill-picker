@@ -51,7 +51,7 @@
 ### 阶段与验收
 
 - **A0 词库审计**：已完成 2026-12-09，见 [SKILLS-ZH-AUDIT.md](SKILLS-ZH-AUDIT.md) 与 [skills-zh-sources.json](skills-zh-sources.json)。28 条里 5 条与来源逐句对应（待维护者确认后转 `verified`）、12 条是改写、11 条本机无来源；本机 92 项技能，词库覆盖约 30%。工具为 `scripts/audit-skills.mjs`。
-- **A1 来源与状态字段**：确定词条 schema、构建校验和显示回退。完成标准：缺项不影响构建；未核对的完整译文不会伪装成已验证内容；原名及原始说明仍可查看。
+- **A1 来源与状态字段**：已完成 2026-12-09，版本 0.6.0。展示文本仍存 `skills-zh.json`，状态与来源存 `paper/skills-zh-sources.json`，构建时合并并校验；面板按 `verified / inferred / stale / missing` 决定详情内容。证据：`scripts/build-client.mjs`、`client-entry.mjs` 的 `skillDetails()`、`client-test.mjs` 13 项断言、`.dsh-preview/panel-{expanded,verified,min}.png`。
 - **A2 草稿生成**：从本机文档提取草稿并记录来源。完成标准：草稿不会自动写入已确认词库，生成失败时保留原词条。
 - **A3 变更检测**：检测文档变化并生成待复核草稿。完成标准：变更可追溯，用户确认前不覆盖已核对说明。
 - **A4 可选代码推断**：只对用户选定项目逐项分析。完成标准：结果明确标注推断来源，经过确认才能成为正式词条。
@@ -137,12 +137,12 @@ README 可能讲的是整个项目，未必覆盖单个技能的触发方式和�
 回退方式：删除新增的三个文件与 README 里的两行说明，词库和插件行为未改动。
 
 ### 阶段：A1 来源与状态字段
-日期：待开始
-目标：确定词条 schema、构建校验和面板回退规则。
-范围：`skills-zh.json`、`scripts/build-client.mjs`、`client-entry.mjs`、测试与文档。
-改动：待定。
-验证：待定。
-结果：待定。
-证据：待定。
-遗留问题：待定。
-回退方式：重建客户端产物即可回到 0.5.1 的展示行为。
+日期：2026-12-09
+目标：让词条的可信度进入构建和展示，未核对的改写不再冒充译文。
+范围：`scripts/build-client.mjs`、`client-entry.mjs`、`client-test.mjs`、`skills-zh.json` 说明、README、CHANGELOG、`paper/`。
+改动：构建读取 `paper/skills-zh-sources.json`，校验每条词目的状态与来源后合并进 `client.js`；`skillDetails()` 按状态返回不同段落（已核对译文单独显示、改写排在原描述之后并标注、无来源显示原名与待补充）；`missing` 行不再显示中文短名。
+验证：逻辑测试（`client-test.mjs` 13 项，含词库与来源记录一致性）/ 本地渲染（headless 量过展开高度与滚动）/ 真实页面未验证 / 用户试用无涉及。
+结果：通过（逻辑与本地渲染），真实页面待用户核验。
+证据：`node client-test.mjs` 13 项通过；`node scripts/build-client.mjs --check` 无漂移；宽 400px 面板展开「改写」行 214px、「已核对」行 135px，240px 宽无横向溢出。
+遗留问题：真实页面里新标签的实际观感、键盘顺序未验证；A2 草稿生成、A3 变更检测未开始。
+回退方式：`skills-zh.json` 去掉状态合并逻辑即可回到 0.5.1 的展示；用户状态文件不受影响。

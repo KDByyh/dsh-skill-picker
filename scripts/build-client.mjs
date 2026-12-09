@@ -19,6 +19,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const sourcePath = path.join(root, 'client-entry.mjs')
 const outputPath = path.join(root, 'client.js')
 const manifestPath = path.join(root, 'package.json')
+const recordPath = path.join(root, 'paper', 'skills-zh-sources.json')
 const check = process.argv.includes('--check')
 
 const [source, manifestText] = await Promise.all([
@@ -46,6 +47,40 @@ for (const [name, meta] of Object.entries(skillsZh)) {
   if (!text('titleZh') || !text('summaryZh') || !text('descriptionZh') || !aliasesOk || !groupOk) {
     throw new Error(`skills-zh.json: invalid entry for ${name}`)
   }
+}
+
+// Provenance is a build input too: the panel decides what to show from the
+// status of each entry, so a entry without a reviewed record would silently
+// present an unverified Chinese text as the description. The record comes
+// from `scripts/audit-skills.mjs` and is refreshed against the local install.
+const statuses = ['verified', 'inferred', 'missing', 'stale']
+let record
+try {
+  record = JSON.parse(await fs.readFile(recordPath, 'utf8'))
+} catch (error) {
+  throw new Error(`paper/skills-zh-sources.json is unreadable (${error?.code ?? error?.message}); run: node scripts/audit-skills.mjs`)
+}
+const recorded = new Map(
+  (Array.isArray(record?.entries) ? record.entries : [])
+    .filter(entry => entry !== null && typeof entry === 'object' && typeof entry.name === 'string')
+    .map(entry => [entry.name, entry]),
+)
+for (const [name, meta] of Object.entries(skillsZh)) {
+  const entry = recorded.get(name)
+  if (entry === undefined) {
+    throw new Error(`paper/skills-zh-sources.json: no record for ${name}; run: node scripts/audit-skills.mjs`)
+  }
+  if (!statuses.includes(entry.status)) {
+    throw new Error(`paper/skills-zh-sources.json: invalid status for ${name}`)
+  }
+  const source = entry.source
+  const hasSource = source !== null && typeof source === 'object' &&
+    typeof source.path === 'string' && source.path !== '' &&
+    typeof source.sha256 === 'string' && source.sha256 !== ''
+  if (entry.status !== 'missing' && !hasSource) {
+    throw new Error(`paper/skills-zh-sources.json: ${name} is ${entry.status} without a source path and fingerprint`)
+  }
+  skillsZh[name] = { ...meta, status: entry.status }
 }
 const skillsZhLiteral = JSON.stringify(JSON.stringify(skillsZh))
 

@@ -55,6 +55,9 @@ export const TEXT = {
   originalName: '原名',
   summaryLabel: '中文摘要',
   originalLabel: '原描述',
+  unverifiedLabel: '未核对的中文说明',
+  staleLabel: '来源已变化，待复核的中文说明',
+  pendingNote: '本机没有对应的 SKILL.md，中文说明待补充。',
   noDetails: '暂无技能说明。',
   detailsLabel: '技能详情',
   search: '筛选技能',
@@ -338,24 +341,50 @@ function searchKey(value) {
 }
 
 /**
- * Decide what the expanded row shows, in the order the display dictionary
- * promises: a faithful Chinese translation first, otherwise the labelled short
- * summary plus the original text. `null` or blank fields count as missing.
+ * Decide what the expanded row shows. The provenance status decides the order,
+ * because a rewritten Chinese text must not read as a translation:
+ *
+ *   verified  the reviewed translation stands alone;
+ *   inferred  the original description comes first, the rewrite is labelled
+ *             as unchecked;
+ *   stale     same, labelled as needing a second look;
+ *   missing   no local document was found, so the row says so instead of
+ *             guessing a purpose from the name.
+ *
+ * A missing status counts as `verified`: rows without a dictionary entry never
+ * reach this function with a translation in the first place.
  *
  * Display only: these blocks never replace the description the model sees.
  *
- * @param row - `{ description, descriptionZh, summaryZh }` for one skill.
+ * @param row - `{ description, descriptionZh, summaryZh, status }` for one skill.
  * @returns an array of `{ kind, label?, text, zh }` paragraphs, never empty.
  */
-export function skillDetails({ description, descriptionZh, summaryZh } = {}) {
+export function skillDetails({ description, descriptionZh, summaryZh, status } = {}) {
   const text = value => (typeof value === 'string' ? value.trim() : '')
+  const state = ['verified', 'inferred', 'missing', 'stale'].includes(status) ? status : 'verified'
   const translation = text(descriptionZh)
   const summary = text(summaryZh)
   const original = text(description)
-  if (translation !== '') return [{ kind: 'translation', text: translation, zh: true }]
+  if (state === 'verified' && translation !== '') {
+    return [{ kind: 'translation', text: translation, zh: true }]
+  }
   const blocks = []
-  if (summary !== '') blocks.push({ kind: 'summary', label: TEXT.summaryLabel, text: summary, zh: true })
   if (original !== '') blocks.push({ kind: 'original', label: TEXT.originalLabel, text: original, zh: false })
+  if (state === 'inferred' || state === 'stale') {
+    const rewritten = translation !== '' ? translation : summary
+    if (rewritten !== '') {
+      blocks.push({
+        kind: 'unverified',
+        label: state === 'stale' ? TEXT.staleLabel : TEXT.unverifiedLabel,
+        text: rewritten,
+        zh: true,
+      })
+    }
+  } else if (state === 'missing') {
+    blocks.push({ kind: 'pending', text: TEXT.pendingNote, zh: true })
+  } else if (summary !== '') {
+    blocks.push({ kind: 'summary', label: TEXT.summaryLabel, text: summary, zh: true })
+  }
   if (blocks.length === 0) blocks.push({ kind: 'empty', text: TEXT.noDetails, zh: false })
   return blocks
 }
@@ -392,7 +421,7 @@ export function findSkillGroups(skills, query, dictionary = {}, prefixes = SYSTE
     if (group === 'system') systemTotal += 1
     const fields = [skill.name, skill.description, meta?.titleZh, meta?.summaryZh, meta?.descriptionZh, ...(Array.isArray(meta?.aliases) ? meta.aliases : [])]
     if (needle !== '' && !fields.some(value => typeof value === 'string' && searchKey(value).includes(needle))) continue
-    const row = { skill, titleZh: meta?.titleZh, summaryZh: meta?.summaryZh, descriptionZh: meta?.descriptionZh }
+    const row = { skill, titleZh: meta?.titleZh, summaryZh: meta?.summaryZh, descriptionZh: meta?.descriptionZh, status: meta?.status }
     ;(group === 'system' ? system : extension).push(row)
   }
   return { extension, system, systemTotal, searching: needle !== '' }
@@ -448,12 +477,15 @@ export function createChip(React, runtime = {}) {
    * also what makes "rows start collapsed" true after every reopen.
    */
   const SkillItem = memo(function SkillItem(props) {
-    const { name, titleZh, summaryZh, descriptionZh, description, editable, checked, describedHere, onToggle } = props
+    const { name, titleZh, summaryZh, descriptionZh, description, status, editable, checked, describedHere, onToggle } = props
     const [expanded, setExpanded] = React.useState(false)
     const generated = React.useId ? React.useId() : null
     const detailsId = generated === null ? `sp-details-${name}` : `${generated}-details`
-    const displayName = titleZh ? `${titleZh} (${name})` : name
-    const blocks = skillDetails({ description, descriptionZh, summaryZh })
+    // A short name guessed for a skill that has no local document is not shown
+    // as its title; the original name stands alone until the entry is sourced.
+    const title = status === 'missing' ? undefined : titleZh
+    const displayName = title ? `${title} (${name})` : name
+    const blocks = skillDetails({ description, descriptionZh, summaryZh, status })
     return h('li', { className: 'sp-item' },
       h('div', { className: 'sp-item-bar' },
         editable && h('label', { className: 'sp-item-select' },
@@ -474,8 +506,8 @@ export function createChip(React, runtime = {}) {
           onClick: () => setExpanded(value => !value),
         },
           h('span', { className: 'sp-item-name', title: displayName },
-            titleZh || name,
-            titleZh ? h('span', { className: 'sp-item-original' }, ` (${name})`) : null,
+            title || name,
+            title ? h('span', { className: 'sp-item-original' }, ` (${name})`) : null,
           ),
           h('span', { className: 'sp-item-pill', 'data-described': describedHere },
             describedHere ? TEXT.described : TEXT.noDescription,
@@ -807,7 +839,7 @@ export function createChip(React, runtime = {}) {
 
     // Every row keeps its original `{ name, description }`; the dictionary only
     // adds display text, so selection and counting stay on the raw values.
-    function renderRow({ skill, titleZh, summaryZh, descriptionZh }) {
+    function renderRow({ skill, titleZh, summaryZh, descriptionZh, status }) {
       const checked = selected.has(skill.name)
       return h(SkillItem, {
         key: skill.name,
@@ -815,6 +847,7 @@ export function createChip(React, runtime = {}) {
         titleZh,
         summaryZh,
         descriptionZh,
+        status,
         description: skill.description,
         checked,
         editable: canEdit && isEntry,

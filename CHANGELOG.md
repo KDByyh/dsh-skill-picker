@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- Give every dictionary entry a provenance status (`verified`, `inferred`, `missing`, `stale`). `scripts/build-client.mjs` now reads `paper/skills-zh-sources.json` and refuses to build when an entry has no record, an unknown status, or a `verified`/`inferred`/`stale` status without a source path and fingerprint.
+- Show the expanded row by status: a reviewed translation stands alone; an unchecked rewrite follows the original description under a labelled heading; an entry whose skill has no local `SKILL.md` shows the original name and a "to be added" note instead of a purpose guessed from the name.
+- Add `scripts/audit-skills.mjs` and the A0 audit (`paper/SKILLS-ZH-AUDIT.md`, `paper/skills-zh-sources.json`): of the 28 entries, 5 are line-by-line translations, 12 are rewrites and 11 have no local source.
+
 ## 0.5.1
 
 - Add `descriptionZh` to every dictionary entry: the 17 existing ones plus 11 new names (`memory-config`, `memory-recall`, `memory-to-skill`, `univer`, `univer-sheet`, `univer-doc`, `univer-slide`, `univer-base`, `univer-board`, `univer-cross-unit-formula`, `univer-embed`), 28 entries total. The five translations 0.5.0 shipped are unchanged.
