@@ -4,7 +4,7 @@
 
 ## 数据层：给面板加展示信息
 
-[客户端状态](<client-entry.mjs#L480-L529>) 已经拿到 `{ name, description }`。用原始 `name` 精确匹配词库，另生成展示行；勾选、React key、保存和计数仍用原数据。词库不参与 [shape.mjs](<shape.mjs>) 的描述裁剪，不修改 [route.mjs](<route.mjs>)、[store.mjs](<store.mjs>)、默认勾选或冻结记录。折叠状态只存在浏览器的 React state，不写入 GET/PUT 所用的目录偏好。
+[客户端状态](<../client-entry.mjs#L480-L529>) 已经拿到 `{ name, description }`。用原始 `name` 精确匹配词库，另生成展示行；勾选、React key、保存和计数仍用原数据。词库不参与 [shape.mjs](<../shape.mjs>) 的描述裁剪，不修改 [route.mjs](<../route.mjs>)、[store.mjs](<../store.mjs>)、默认勾选或冻结记录。折叠状态只存在浏览器的 React state，不写入 GET/PUT 所用的目录偏好。
 
 建议新增根目录 `skills-zh.json`。`titleZh` 用来扫描列表，`summaryZh` 用一句话讲清能做什么，`aliases` 只用于搜索，不是调用别名。首批覆盖默认勾选项和少量底层技能即可；未知技能回退到原名和原描述。原描述可能已经是中文，第二行始终叫「原名」，不要笼统标作「英文」。
 
@@ -59,7 +59,7 @@ export function findSkillGroups(skills, query, dictionary, prefixes = SYSTEM_PRE
 
 ### 词库怎样随客户端打包
 
-[scripts/build-client.mjs](<scripts/build-client.mjs#L24-L57>) 把入口包装成 classic script，拒绝顶层 `import`。建议在脚本里读取 JSON 并嵌入 factory，再由客户端注册时把词库作为运行参数传入。无需额外 HTTP 路由、运行时 fetch 或 DSH 配置。独立词库是构建输入；包运行时只需要生成后的 [client.js](<client.js>)。
+[scripts/build-client.mjs](<../scripts/build-client.mjs#L24-L57>) 把入口包装成 classic script，拒绝顶层 `import`。建议在脚本里读取 JSON 并嵌入 factory，再由客户端注册时把词库作为运行参数传入。无需额外 HTTP 路由、运行时 fetch 或 DSH 配置。独立词库是构建输入；包运行时只需要生成后的 [client.js](<../client.js>)。
 
 ```js
 // scripts/build-client.mjs：在生成 output 前读取词库，构建时校验。
@@ -91,7 +91,7 @@ for (const [name, meta] of Object.entries(skillsZh)) {
 
 ## React 接入示例
 
-沿用现有 `h()` 写法。下面以 [现有面板](<client-entry.mjs#L530-L630>) 为接入点：替换原来的 `filter/visible` 与列表块，把 `systemControl` 放在搜索框之后、`.sp-controls` 内。档位、页脚、Escape 和 Portal 都保持原样。将需要复用的可见文案收进 `TEXT`；如果面板以后支持切换界面语言，再走 Client locale，技能词库仍独立。
+沿用现有 `h()` 写法。下面以 [现有面板](<../client-entry.mjs#L530-L630>) 为接入点：替换原来的 `filter/visible` 与列表块，把 `systemControl` 放在搜索框之后、`.sp-controls` 内。档位、页脚、Escape 和 Portal 都保持原样。将需要复用的可见文案收进 `TEXT`；如果面板以后支持切换界面语言，再走 Client locale，技能词库仍独立。
 
 ```js
 // 放到 SkillPickerChip 的 Hook 区，不要写在提前 return 之后。

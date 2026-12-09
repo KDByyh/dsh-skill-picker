@@ -6,7 +6,7 @@
 
 - 维持 0.4.0 已有的中文词库、扩展/底层组、搜索开关和固定头尾布局。保留三档语义、原始技能名、目录计数、保存队列和冻结规则。
 - 建议将使用频率作为可选展示信号。对新用户而言，30 天未调用的技能可能只是尚未发现，首版宜用频率排序而非自动隐藏。冷门折叠可作为后续可选策略。
-- 列表分组、搜索、展开和使用频率均不应改变模型实际获得的目录。不要修改 [shape.mjs](<shape.mjs>)、[store.mjs](<store.mjs>) 或默认勾选；不自行扫描会话日志、记录使用事件或新增统计数据库。
+- 列表分组、搜索、展开和使用频率均不应改变模型实际获得的目录。不要修改 [shape.mjs](<../shape.mjs>)、[store.mjs](<../store.mjs>) 或默认勾选；不自行扫描会话日志、记录使用事件或新增统计数据库。
 
 ## 2. 数据适配层
 
@@ -59,7 +59,7 @@ export function usableUsage(snapshot, canonicalKey, now = Date.now()) {
 
 ### 2.2 分类规则
 
-0.4.0 的 [findSkillGroups](<client-entry.mjs#L341-L363>) 已实现词库精确分组和前缀兜底，`SYSTEM_PREFIXES` 默认空。继续采用这个顺序。`dsh-doc` 是面向用户的功能，ACL 诊断没有 `dsh-` 前缀，简单按命名空间折叠会误分类。
+0.4.0 的 [findSkillGroups](<../client-entry.mjs#L341-L363>) 已实现词库精确分组和前缀兜底，`SYSTEM_PREFIXES` 默认空。继续采用这个顺序。`dsh-doc` 是面向用户的功能，ACL 诊断没有 `dsh-` 前缀，简单按命名空间折叠会误分类。
 
 建议首版只对扩展组内部按已确认的频率排序。后续如果引入冷门过滤，显式归为扩展的项、默认入口和已勾选的扩展项应受保护；仅在有可靠完整数据的情况下将其余零调用项归入冷门组。原本显式归为底层的项仍按静态设置归类，不因勾选改变分类。分类结果仅用于 UI。
 
@@ -76,7 +76,7 @@ export function displayGroup({ baseGroup, explicitGroup, count, selected, defaul
 
 ## 3. 中文词库
 
-继续沿用根目录 [skills-zh.json](<skills-zh.json>) 的精确名称索引，新增可选 `descriptionZh` 保存忠实的完整中文译文。中文摘要与完整译文分开维护，不把短摘要冒充完整描述。
+继续沿用根目录 [skills-zh.json](<../skills-zh.json>) 的精确名称索引，新增可选 `descriptionZh` 保存忠实的完整中文译文。中文摘要与完整译文分开维护，不把短摘要冒充完整描述。
 
 ```json
 {
@@ -91,11 +91,11 @@ export function displayGroup({ baseGroup, explicitGroup, count, selected, defaul
 
 收起行显示 `中文短名 (原名)`，缺中文标题则显示原名；展开后始终显示完整原名，支持鼠标、键盘和触屏查看。详情优先使用完整中文译文；缺译文时展示已标注的中文摘要和原描述；全缺则显示「暂无技能说明」。译文可选，不需要在线翻译，也不影响给模型的原始描述。维护时核对原描述是否变化，避免词库陈旧。
 
-接入 `descriptionZh` 时修改 [scripts/build-client.mjs](<scripts/build-client.mjs>) 的构建校验，将 `text('descriptionZh')` 纳入检查；在 [findSkillGroups](<client-entry.mjs#L341-L363>) 的 `fields` 中加入 `meta?.descriptionZh`，返回的 `row` 也加入同一字段。原始名称仍是 React key、统计关联键、保存和调用标识。别名只参与搜索。
+接入 `descriptionZh` 时修改 [scripts/build-client.mjs](<../scripts/build-client.mjs>) 的构建校验，将 `text('descriptionZh')` 纳入检查；在 [findSkillGroups](<../client-entry.mjs#L341-L363>) 的 `fields` 中加入 `meta?.descriptionZh`，返回的 `row` 也加入同一字段。原始名称仍是 React key、统计关联键、保存和调用标识。别名只参与搜索。
 
 ## 4. 紧凑型 Item 组件
 
-现有 [renderRow](<client-entry.mjs#L681-L713>) 将整行包在 checkbox label 内，点击文字会勾选。改成并列控制区：左侧 label 只勾选，其余区域为原生 disclosure button。不要给整行父节点绑定第二个展开事件。复选框显式阻止 click 冒泡，不调用 `preventDefault()`，保留原生键盘和标签点击行为。
+现有 [renderRow](<../client-entry.mjs#L681-L713>) 将整行包在 checkbox label 内，点击文字会勾选。改成并列控制区：左侧 label 只勾选，其余区域为原生 disclosure button。不要给整行父节点绑定第二个展开事件。复选框显式阻止 click 冒泡，不调用 `preventDefault()`，保留原生键盘和标签点击行为。
 
 组件定义放在 `createChip(React, runtime)` 内、`return function SkillPickerChip` 之前，确保类型在父面板渲染之间稳定。展开状态放在单行，由原始技能名决定组件身份。搜索筛掉某行并卸载时，或关闭面板后，下次出现默认收起；保存和切档只要行未卸载，就保留打开状态。无需维护全局展开数组或引入虚拟列表库。
 
@@ -181,11 +181,11 @@ function renderRow({ skill, titleZh, summaryZh, descriptionZh }) {
 }
 ```
 
-`memo` 用于父面板重渲染时跳过 props 不变的行，单行展开由自己的 state 完成。现有 [save](<client-entry.mjs#L536-L546>) 依赖整个 `state`，导致保存后回调引用可能变化；若实际测得开销明显，可将判空依赖收窄到 `hasLoadedState = state !== null`，同时保留会话、目录、`drain` 依赖。不要写忽略函数变化的自定义 memo 比较器。对 88 项的规模，先实测即可。
+`memo` 用于父面板重渲染时跳过 props 不变的行，单行展开由自己的 state 完成。现有 [save](<../client-entry.mjs#L536-L546>) 依赖整个 `state`，导致保存后回调引用可能变化；若实际测得开销明显，可将判空依赖收窄到 `hasLoadedState = state !== null`，同时保留会话、目录、`drain` 依赖。不要写忽略函数变化的自定义 memo 比较器。对 88 项的规模，先实测即可。
 
 ## 5. DSH 主题 CSS
 
-追加到 [client-entry.mjs](<client-entry.mjs>) 的 `PANEL_CSS`。下列 `--sp-*` 均复用 0.4.0 定义的 DSH 主题别名。标题和页脚仍固定，普通面板只滚 `.sp-list`。短面板继续使用现有紧凑模式的 `.sp-body` 滚动兜底，避免嵌套滚动条。档位 radio 保持等宽 Flex；这里的 Grid 仅用于单行详情的高度过渡。
+追加到 [client-entry.mjs](<../client-entry.mjs>) 的 `PANEL_CSS`。下列 `--sp-*` 均复用 0.4.0 定义的 DSH 主题别名。标题和页脚仍固定，普通面板只滚 `.sp-list`。短面板继续使用现有紧凑模式的 `.sp-body` 滚动兜底，避免嵌套滚动条。档位 radio 保持等宽 Flex；这里的 Grid 仅用于单行详情的高度过渡。
 
 ```css
 .dsh-sp .sp-item + .sp-item { border-block-start: 1px solid var(--sp-line); }
