@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- Cover every skill installed here: the display dictionary grows from 28 to 103 entries, so all 92 local skills get a Chinese short name and a one-line summary instead of showing a raw identifier. 82 entries carry a full Chinese translation; the 21 whose original description is already Chinese keep the summary only.
+- Add `scripts/draft-zh.mjs` (lists the skills without a Chinese entry, keeps wording written into the worklist) and `scripts/apply-drafts.mjs` (promotes drafted text into `skills-zh.json`, `--check` compares the two files). Drafted entries stay `inferred`, so the panel still shows the original description first and labels the Chinese as unchecked until it is reviewed.
+- Keep the 11 entries whose skill is not installed on this machine; they stay `missing` and show the original name with a "to be added" note.
+
 ## 0.6.0
 
 - Give every dictionary entry a provenance status (`verified`, `inferred`, `missing`, `stale`). `scripts/build-client.mjs` now reads `paper/skills-zh-sources.json` and refuses to build when an entry has no record, an unknown status, or a `verified`/`inferred`/`stale` status without a source path and fingerprint.

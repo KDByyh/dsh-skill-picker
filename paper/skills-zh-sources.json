@@ -405,6 +405,1206 @@
       "checkedAt": "2026-12-09",
       "source": null,
       "note": "本机没有同名技能文档，内容按名称推测"
+    },
+    {
+      "name": "genui",
+      "titleZh": "结构化界面渲染",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "plugin",
+        "path": "node_modules/@changfenhuang/dsh-genui/SKILL.md",
+        "sha256": "edd112df0e23abcb"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "guizang-page-skill",
+      "titleZh": "单页网页排版",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "plugin",
+        "path": "node_modules/dsh-guizang-design/skills/guizang-page-skill/SKILL.md",
+        "sha256": "108593bacaa43af0"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "guizang-ppt-skill",
+      "titleZh": "网页演示文稿",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "plugin",
+        "path": "node_modules/dsh-guizang-design/skills/guizang-ppt-skill/SKILL.md",
+        "sha256": "1c2c70d153c401be"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "guizang-social-card-skill",
+      "titleZh": "社交卡片与实况图",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "plugin",
+        "path": "node_modules/dsh-guizang-design/skills/guizang-social-card-skill/SKILL.md",
+        "sha256": "cb23d959fb7fd4ab"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "guizang-voice",
+      "titleZh": "个人语气档案",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "plugin",
+        "path": "node_modules/dsh-guizang-design/own-skills/guizang-voice/SKILL.md",
+        "sha256": "730e710dd77231df"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "humanizer-zh",
+      "titleZh": "中文去套话润色",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "plugin",
+        "path": "node_modules/dsh-guizang-design/skills/humanizer-zh/SKILL.md",
+        "sha256": "95627fd4437d886f"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-academic-writing",
+      "titleZh": "数模论文写作质控",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-academic-writing/SKILL.md",
+        "sha256": "3483c417d11e942b"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-browser-cdp",
+      "titleZh": "Chrome 浏览器控制",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-browser-cdp/SKILL.md",
+        "sha256": "0370c2e0086bb7e3"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-darwin-skill",
+      "titleZh": "技能优化与评分",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-darwin-skill/SKILL.md",
+        "sha256": "33fe1e37abbd1d93"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-data-science-stack",
+      "titleZh": "数据科学全链路",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-data-science-stack/SKILL.md",
+        "sha256": "0016aaa291e80ec7"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-figure-generation",
+      "titleZh": "论文图表生成",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-figure-generation/SKILL.md",
+        "sha256": "08661daa9fb4febd"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-fireworks-tech-graph",
+      "titleZh": "技术图表生成",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-fireworks-tech-graph/SKILL.md",
+        "sha256": "0cf712e774a90cc1"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-markitdown-skill",
+      "titleZh": "文档转 Markdown",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-markitdown-skill/SKILL.md",
+        "sha256": "69e8bf6245075415"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-math-model-selector",
+      "titleZh": "模型选择路由",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-math-model-selector/SKILL.md",
+        "sha256": "62ebaceb9cdf538a"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-mathmodel-latex-skill",
+      "titleZh": "LaTeX 模板生成",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-mathmodel-latex-skill/SKILL.md",
+        "sha256": "ddd919adb24ea592"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-modelviz-skill",
+      "titleZh": "科研配图生成",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-modelviz-skill/SKILL.md",
+        "sha256": "ff04bc1087904957"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-paper-node-review",
+      "titleZh": "论文节点审查",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-paper-node-review/SKILL.md",
+        "sha256": "b94aa905d8f6959a"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-scipilot-figure-skill",
+      "titleZh": "数据可视化顾问",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-scipilot-figure-skill/SKILL.md",
+        "sha256": "6ab2c1a2bcd982d1"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-self-improvement",
+      "titleZh": "经验教训记录",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-self-improvement/SKILL.md",
+        "sha256": "b477c383fe790dc8"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-story-cover",
+      "titleZh": "小说封面生成",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-story-cover/SKILL.md",
+        "sha256": "94e0a23088280f46"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-story-deslop",
+      "titleZh": "网文去模板腔",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-story-deslop/SKILL.md",
+        "sha256": "25e81e73ba722d7b"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-story-import",
+      "titleZh": "小说逆向导入",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-story-import/SKILL.md",
+        "sha256": "fa4064d2b5ec52d8"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-story-long-scan",
+      "titleZh": "长篇扫榜",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-story-long-scan/SKILL.md",
+        "sha256": "befdb5718d94f112"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-story-review",
+      "titleZh": "多视角对抗审查",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-story-review/SKILL.md",
+        "sha256": "9747c03690e0485c"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-story-setup",
+      "titleZh": "写作环境部署",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-story-setup/SKILL.md",
+        "sha256": "746613fa5f99d744"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-story-short-analyze",
+      "titleZh": "短篇拆文",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-story-short-analyze/SKILL.md",
+        "sha256": "86af87ad338bf4a9"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-story-short-scan",
+      "titleZh": "短篇扫榜",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-story-short-scan/SKILL.md",
+        "sha256": "3d458f760ce36c9b"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-story-short-write",
+      "titleZh": "短篇网文写作",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-story-short-write/SKILL.md",
+        "sha256": "373d569026c55eda"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-tech-route-maker",
+      "titleZh": "技术路线图生成",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-tech-route-maker/SKILL.md",
+        "sha256": "04440c05b1f30c5e"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mma-tikz-scientific-figures",
+      "titleZh": "TikZ 科研插图",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-tikz-scientific-figures/SKILL.md",
+        "sha256": "c0ae85cfd9d49973"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mml-math-modeling-paper",
+      "titleZh": "数模论文写作",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mml-math-modeling-paper/SKILL.md",
+        "sha256": "e4eecec7263d0b6f"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mml-math-modeling-solver",
+      "titleZh": "数模竞赛解题",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mml-math-modeling-solver/SKILL.md",
+        "sha256": "cd7c3455d5dbbb39"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmr-mathmodel-skill",
+      "titleZh": "竞赛流程插件",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmr-mathmodel-skill/SKILL.md",
+        "sha256": "fc731e9e6d7cfa67"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmx-math-modeling",
+      "titleZh": "数学建模全流程",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmx-math-modeling/SKILL.md",
+        "sha256": "b252f616ff4ea3c0"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmy-mathodology-agent-pipeline",
+      "titleZh": "建模流程规划",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmy-mathodology-agent-pipeline/SKILL.md",
+        "sha256": "2397f130c44b7e3e"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmy-mathodology-award-gates",
+      "titleZh": "建模成果审查",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmy-mathodology-award-gates/SKILL.md",
+        "sha256": "13c437296cdd0166"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmy-mathodology-dev-test-release",
+      "titleZh": "技能仓库维护",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmy-mathodology-dev-test-release/SKILL.md",
+        "sha256": "c6649e848abec7f6"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmy-mathodology-evidence-search",
+      "titleZh": "文献证据检索",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmy-mathodology-evidence-search/SKILL.md",
+        "sha256": "516ea4c3cf841134"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmy-mathodology-figure-presets",
+      "titleZh": "科研配图预设",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmy-mathodology-figure-presets/SKILL.md",
+        "sha256": "dc8e83e58a45b932"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmy-mathodology-project-orientation",
+      "titleZh": "仓库边界判定",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmy-mathodology-project-orientation/SKILL.md",
+        "sha256": "b1bc9bb506aa25b9"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmy-mathodology-skill-authoring",
+      "titleZh": "技能编写规范",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmy-mathodology-skill-authoring/SKILL.md",
+        "sha256": "302fb1945d8565ad"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmy-mathodology-whole-project",
+      "titleZh": "技能包使用与维护",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmy-mathodology-whole-project/SKILL.md",
+        "sha256": "a3529064172a399a"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmy-mathodology-workbench",
+      "titleZh": "竞赛工作台",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmy-mathodology-workbench/SKILL.md",
+        "sha256": "9001ee5459ebed9a"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-code-reviewer",
+      "titleZh": "代码审核分流",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-code-reviewer/SKILL.md",
+        "sha256": "2e6c0c8542d43108"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-completeness-auditor",
+      "titleZh": "完备性审计",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-completeness-auditor/SKILL.md",
+        "sha256": "9c9e1ed6d35a98e0"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-consistency-auditor",
+      "titleZh": "一致性审计",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-consistency-auditor/SKILL.md",
+        "sha256": "d797de1524c2a3cc"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-data-auditor-cleaner",
+      "titleZh": "数据审计与清洗",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-data-auditor-cleaner/SKILL.md",
+        "sha256": "e1677ab6fdbdb5b0"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-decision-prompt-builder",
+      "titleZh": "决策卡片生成",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-decision-prompt-builder/SKILL.md",
+        "sha256": "cb9f6aeaeb7e47f3"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-figure-table-planner",
+      "titleZh": "图表规划",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-figure-table-planner/SKILL.md",
+        "sha256": "97f34b5964c1767c"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-final-method-explainer",
+      "titleZh": "最终方法说明",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-final-method-explainer/SKILL.md",
+        "sha256": "ebfb0d0fb9ab7954"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-math-figure-generator",
+      "titleZh": "建模图生成",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-math-figure-generator/SKILL.md",
+        "sha256": "15da4e60eef35acb"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-matlab-code-reviewer",
+      "titleZh": "MATLAB 代码审核",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-matlab-code-reviewer/SKILL.md",
+        "sha256": "14f4ab3d7877d39e"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-matlab-model-code-generator",
+      "titleZh": "MATLAB 代码生成",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-matlab-model-code-generator/SKILL.md",
+        "sha256": "8725b6e5cf0a0018"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-method-selector",
+      "titleZh": "方法选型",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-method-selector/SKILL.md",
+        "sha256": "21980fff65f3f73f"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-model-assumptions-builder",
+      "titleZh": "模型假设维护",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-model-assumptions-builder/SKILL.md",
+        "sha256": "c06c813646fa07fb"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-model-code-analyzer",
+      "titleZh": "实现契约分析",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-model-code-analyzer/SKILL.md",
+        "sha256": "1b6ffdd507bf816f"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-modeler-decision-logger",
+      "titleZh": "决策台账记录",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-modeler-decision-logger/SKILL.md",
+        "sha256": "84cc31fea6cdf903"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-paper-polisher",
+      "titleZh": "论文润色",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-paper-polisher/SKILL.md",
+        "sha256": "6a7db42530f3c136"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-paper-section-writer",
+      "titleZh": "论文章节撰写",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-paper-section-writer/SKILL.md",
+        "sha256": "6d1d0b05e4f260e1"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-problem-classifier",
+      "titleZh": "子问题分类",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-problem-classifier/SKILL.md",
+        "sha256": "003fb8ba92f7d716"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-problem-parser",
+      "titleZh": "赛题解析",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-problem-parser/SKILL.md",
+        "sha256": "e3696e4855b37c9f"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-python-code-reviewer",
+      "titleZh": "Python 代码审核",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-python-code-reviewer/SKILL.md",
+        "sha256": "ba743adf518bbaef"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-python-model-code-generator",
+      "titleZh": "Python 代码生成",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-python-model-code-generator/SKILL.md",
+        "sha256": "c8668657a014a37e"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-quality-assurance-auditor",
+      "titleZh": "提交级质量审计",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-quality-assurance-auditor/SKILL.md",
+        "sha256": "d953d9f5b1e25bf2"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-reference-manager",
+      "titleZh": "参考文献管理",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-reference-manager/SKILL.md",
+        "sha256": "0654d0122680f750"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-related-paper-analyzer",
+      "titleZh": "相关论文分析",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-related-paper-analyzer/SKILL.md",
+        "sha256": "4e14e810e1f7f649"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-result-report-generator",
+      "titleZh": "结果报告生成",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-result-report-generator/SKILL.md",
+        "sha256": "2a95c9eaba2cedfa"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-robustness-checker",
+      "titleZh": "稳健性检查",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-robustness-checker/SKILL.md",
+        "sha256": "649dfeb7a97dfe69"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-solution-package-builder",
+      "titleZh": "解决方案包组装",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-solution-package-builder/SKILL.md",
+        "sha256": "9cd30b3496b32b5b"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-submission-packager",
+      "titleZh": "提交材料打包",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-submission-packager/SKILL.md",
+        "sha256": "5d9484342208512c"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "mmz-symbol-table-builder",
+      "titleZh": "符号表维护",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-symbol-table-builder/SKILL.md",
+        "sha256": "7bcc8ee67d824f21"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "modsearch",
+      "titleZh": "外部搜索与抓页",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "plugin",
+        "path": "node_modules/@liustack/modsearch/skills/modsearch/SKILL.md",
+        "sha256": "63f8b3ce3a921ee4"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "playwright-cli",
+      "titleZh": "浏览器自动化测试",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "plugin",
+        "path": "node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md",
+        "sha256": "b07a6cbe4e5b6380"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "playwright-component-testing",
+      "titleZh": "组件测试搭建",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "plugin",
+        "path": "node_modules/playwright-core/lib/tools/skills/playwright-component-testing/SKILL.md",
+        "sha256": "60f57b31767d562c"
+      },
+      "note": "尚未逐项复核"
+    },
+    {
+      "name": "playwright-trace",
+      "titleZh": "测试追踪文件查看",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "unreviewed",
+      "checkedAt": null,
+      "source": {
+        "type": "skill-md",
+        "origin": "plugin",
+        "path": "node_modules/playwright-core/lib/tools/skills/playwright-trace/SKILL.md",
+        "sha256": "c76d28244c05a647"
+      },
+      "note": "尚未逐项复核"
     }
   ]
 }

@@ -1,4 +1,4 @@
-# 接手：dsh-skill-picker（0.6.0，MVP 已实现）
+# 接手：dsh-skill-picker（0.7.0，MVP 已实现）
 
 写给下一个对话。这份文件假设你没有本次对话的历史，只按文件执行。
 
@@ -16,13 +16,13 @@
 
 ## 1. 一句话状态
 
-- 仓库 `E:\dsh-skill-picker`，分支 `main`，版本 `0.6.0`（HEAD 见 `git log`；工作树状态和是否已推送看 `git status -sb`）。
+- 仓库 `E:\dsh-skill-picker`，分支 `main`，版本 `0.7.0`（HEAD 见 `git log`；工作树状态和是否已推送看 `git status -sb`）。
 - 0.5.1 来自外部 PR #2（`xuanranq/feat/zh-compact-rows`，提交 `4ac7149`）：只动词库、版本号、README 一行和生成物 `client.js`，没有改代码和测试。改动是把词库从 17 条扩到 28 条、每条都加 `descriptionZh`。
-- profile 以 `"dsh-skill-picker": "link:E:/dsh-skill-picker"` 挂载，`node_modules\dsh-skill-picker` 是指向仓库的 junction，包内 `version` 已是 `0.6.0`。
+- profile 以 `"dsh-skill-picker": "link:E:/dsh-skill-picker"` 挂载，`node_modules\dsh-skill-picker` 是指向仓库的 junction，包内 `version` 已是 `0.7.0`。
 - 功能面全部落地：`conversation.input.left` 的「技能」chip 和面板、`GET/PUT /dsh-skill-picker/state`、包装 `ctx.skills.snapshot` 按目录和会话裁描述。
 - 逻辑测试与打包检查全绿（2026-12-05 实跑，逐条 exit 0）。真实页面上的显示、点击、保存反馈**没有由 agent 验证**：本会话没有浏览器控制权。
 - 面板演进：0.3.0 独立样式表（`PANEL_CSS`）加分档控件；0.4.0 中文词库、扩展/底层分组和折叠开关；0.5.0 单项 38px 紧凑行、点开看详情、`descriptionZh` 完整译文；0.5.1 把词库扩到 28 条、每条都有 `descriptionZh`。几何和滚动行为都用 headless Chrome 量过，同样不等于线上验证。
-- 0.6.0 让词库可信度进入构建和展示：展示文本仍在 `skills-zh.json`，状态与来源在 `paper/skills-zh-sources.json`，构建时合并并校验；面板按 `verified / inferred / stale / missing` 决定详情内容。审计结论（A0，2026-12-09）：28 条里 5 条已核对、12 条改写、11 条本机无来源。研发方向在 `paper/ROADMAP.md`，执行步骤在 `paper/IMPROVEMENT-METHOD.md`。
+- 0.6.0 让词库可信度进入构建和展示：展示文本仍在 `skills-zh.json`，状态与来源在 `paper/skills-zh-sources.json`，构建时合并并校验；面板按 `verified / inferred / stale / missing` 决定详情内容。0.7.0（A2）把词库从 28 条扩到 103 条：本机 92 项技能全部有中文短名和摘要，新条目一律 `inferred`。研发方向在 `paper/ROADMAP.md`，执行步骤在 `paper/IMPROVEMENT-METHOD.md`。
 
 ---
 
@@ -76,11 +76,13 @@
 | `cwd.mjs` | `canonicalCwd()`。UI 和 Host 共用这一个规范化函数，别再各写一份 |
 | `client-entry.mjs` | 浏览器侧源文件：chip、面板、`PANEL_CSS`、`panelAnchor()`、`findSkillGroups()`、`skillDetails()`、单项组件 `SkillItem` |
 | `client.js` | **生成物**，由 `scripts/build-client.mjs` 从 `client-entry.mjs` 产出，不要手改 |
-| `skills-zh.json` | 展示词库，28 条，每条都有 `descriptionZh`（中文短名、摘要、改写或译文、别名、`group`）。只存展示文本；状态和来源来自 `paper/skills-zh-sources.json`，构建时合并。不参与裁剪，也不进状态文件 |
+| `skills-zh.json` | 展示词库，103 条（本机 92 项技能全覆盖 + 11 项本机没装）。只存展示文本（中文短名、摘要、可选译文、别名、`group`）；状态和来源来自 `paper/skills-zh-sources.json`，构建时合并。不参与裁剪，也不进状态文件 |
 | `scripts/build-client.mjs` | 产出 `client.js`。校验词条字段和来源记录，把状态并进词库后嵌入；缺记录、状态非法或缺来源时直接失败 |
+| `scripts/draft-zh.mjs` | 列出没有中文条目的技能，保留已写文案；`--check` 在覆盖不全时失败。读本机安装内容，不在 `npm test` 里 |
+| `scripts/apply-drafts.mjs` | 把 `paper/skills-zh-drafts.json` 里有文案的草稿提升进 `skills-zh.json`；`--check` 只比对仓库内两个文件，跟着 `npm test` 跑 |
 | `scripts/pack-check.mjs` | 按 `files` 打包、解压、逐个 import 入口 |
 | `scripts/audit-skills.mjs` | 对照本机技能文档刷新词库来源记录；只写 `paper/skills-zh-sources.json`，`--check` 只报告漂移 |
-| `paper/ROADMAP.md` / `paper/IMPROVEMENT-METHOD.md` | 研发方向与执行步骤；`paper/SKILLS-ZH-AUDIT.md` 是 A0 审计结论，`paper/skills-zh-sources.json` 是逐条来源与指纹 |
+| `paper/ROADMAP.md` / `paper/IMPROVEMENT-METHOD.md` | 研发方向与执行步骤；`paper/SKILLS-ZH-AUDIT.md` 是 A0 审计结论，`paper/skills-zh-sources.json` 是逐条来源与指纹，`paper/skills-zh-drafts.json` 是草稿工作单 |
 | `test.mjs` / `route-test.mjs` / `client-test.mjs` / `smoke.mjs` | 17 / 24 / 13 / 13 项断言；`smoke.mjs` 需要能解析 `@deepseek-ai/schemastery` |
 | `measure.mjs` | 量目录字符数，不依赖 DSH |
 | `cordis.patch.yml` | bundle patch，`id` 必须与包名一致，不能写行尾注释 |
@@ -121,7 +123,8 @@
 - **密度靠布局挤出来，不靠缩小热区**：档位和搜索并排（`.sp-toolbar`，容器窄了自动折行），首次构建提示并进档位说明那行，底层技能数量写进开关标签。584px 面板因此从 2 行可见变成约 7.6 行（2026-12-05 headless 实量）。
 - **词库展示按核对状态走**（0.6.0）：`skills-zh.json` 只存文本，状态与来源在 `paper/skills-zh-sources.json`，构建时合并进 `client.js`。`skillDetails()` 的分支是：`verified` 只显示已核对译文；`inferred` 先显示原描述，改写文本放在「未核对的中文说明」标题下；`stale` 换成「来源已变化，待复核的中文说明」；`missing` 只显示原名和「待补充」，行内也不显示中文短名。没有状态的行走 `verified` 分支，保持词库外技能原有的行为。
 - **构建会挡住没有来源的说法**：`scripts/build-client.mjs` 在缺记录、状态非法，或 `verified`/`inferred`/`stale` 没有来源路径与指纹时报错。改动词库后先跑 `scripts/audit-skills.mjs` 再构建，别绕过这道校验。
-- **审计事实**（A0，2026-12-09）：28 条里 5 条逐句对应（`office`、`ppt-master`、`dsh-doc`、`mmz-workflow-orchestrator`、`diagnose-windows-sandbox-acl`，已确认 `verified`），12 条按用途改写、会丢细节（例如 `mma-contest-orchestrator` 的 baseline/replay/AUTO·COLLAB·LOCK，`mma-story` 的 Dashboard 与触发词，`grill-me` 的「仅点名触发」），11 条在本机找不到同名技能。本机 92 项带 `SKILL.md` 的技能，词库覆盖 28 项。
+- **审计事实**（A0，2026-12-09）：28 条里 5 条逐句对应（`office`、`ppt-master`、`dsh-doc`、`mmz-workflow-orchestrator`、`diagnose-windows-sandbox-acl`，已确认 `verified`），12 条按用途改写、会丢细节（例如 `mma-contest-orchestrator` 的 baseline/replay/AUTO·COLLAB·LOCK，`mma-story` 的 Dashboard 与触发词，`grill-me` 的「仅点名触发」），11 条在本机找不到同名技能。
+- **词库覆盖和流程**（A2，0.7.0）：103 条覆盖本机 92 项技能，其中 82 条带译文、21 条原文已是中文只留摘要。日常流程是 `draft-zh.mjs` 列缺口并保留已写文案 → 把中文写进 `paper/skills-zh-drafts.json` → `apply-drafts.mjs` 提升进 `skills-zh.json` → `audit-skills.mjs` 生成 `inferred` 记录 → `build-client.mjs` 嵌入。draft 和 audit 读本机安装内容，不进 CI；apply-drafts 只比对仓库内文件，跟着 `npm test` 跑。新条目默认落在「扩展功能」组，是否把 `mmz-*`/`mmy-*`/`playwright-*` 这类基础设施归入「底层优化」还没定。
 - **`save` 的依赖收窄到 `hasState` 布尔**：`save` 只读 `state === null`，收紧后引用在重载之间稳定，`memo` 过的行才不会被整体重渲染。别改回 `[..., state, ...]`，也别写忽略函数变化的自定义比较器。
 - **`private: true`** 挡着 npm 发布，是有意的。要发布再单独决定，别顺手删。
 - **`engines.dsh` 是 `>=0.2.0-rc.1`**，DSH 版本不满足会挡安装。
@@ -144,8 +147,10 @@
 | 单项 38px 紧凑行、单个展开、收起 `inert`、窄窗折行 | 本地 headless 量过几何 + 逻辑测试 | `client-test.mjs`、`.dsh-preview/panel-{wide,expanded,narrow,min}.dom.html` |
 | 详情按状态展示（verified/inferred/stale/missing），缺状态走老分支 | 逻辑通过 | `client-test.mjs` 的 `skillDetails` 用例 |
 | 词库与来源记录一一对应、构建挡住无来源的译文 | 通过 | `client-test.mjs`、`scripts/build-client.mjs` 校验 |
-| 词库 28 条、每条都有 `descriptionZh`、构建校验通过 | 通过 | `skills-zh.json`、`build-client --check` |
+| 词库覆盖本机全部 92 项技能，构建校验通过 | 通过 | `skills-zh.json`（103 条）、`build-client --check`、`draft-zh --check` |
 | 0.5.1 词库审计 A0（28 条逐项对照来源与指纹） | 通过 | `paper/SKILLS-ZH-AUDIT.md`、`paper/skills-zh-sources.json`、`scripts/audit-skills.mjs` |
+| A2 草稿流程（draft → apply → audit → build）可重复 | 通过 | `paper/skills-zh-drafts.json`、`apply-drafts --check`、`client-test.mjs` |
+| 长中文短名在窄窗不溢出、行高仍 38px | 本地 headless 量过几何 | `.dsh-preview/panel-{wide,min}.png` |
 | 译文的还原度 | 5 条逐句对应、12 条改写、11 条本机无来源 | 审计结论；`--check` 自洽 |
 | 打包后入口全部可 import | 通过 | `pack-check.mjs`（15 个文件） |
 | 真实页面：chip 显示、搜索、勾选、键盘、保存反馈、锁定提示 | **未验证** | 无浏览器控制权 |
@@ -161,8 +166,8 @@
 1. 让用户刷新页面核验。旧样式按 Ctrl+Shift+R，仍是旧的就重启 DSH 再刷新。本机没有 `pnpm run dev:web` 监听，客户端改动不会热更新，只能重建产物后刷新。
 2. 走一遍人工清单（见第 10 节），把结果写回这份文件。不要凭推测把「未验证」改成「通过」。
 3. 确认 CI 首跑是否绿。`smoke.mjs` 和 `pack-check.mjs` 依赖本机 DSH 与 schemastery，所以没进 `test:ci`。
-4. 可选，需要用户点头才做：打 `v0.6.0` tag 和 GitHub Release、补仓库 description/topics、决定要不要去掉 `private` 发布到 npm。
-5. 词库方向：A0 审计、A1 状态与展示都已完成（5 条 `verified`、12 条 `inferred`、11 条 `missing`）。接下来是 A2 草稿生成和 A3 变更检测，属于可选步骤，开工前先确认用户是否要做；12 条改写也可以按 `~/.dsh/skills/*/SKILL.md` 原文重翻后逐条转 `verified`。
+4. 可选，需要用户点头才做：打 `v0.7.0` tag 和 GitHub Release、补仓库 description/topics、决定要不要去掉 `private` 发布到 npm。
+5. 词库方向：A0 审计、A1 状态与展示、A2 草稿生成都已完成；现在是 5 条 `verified`、87 条 `inferred`、11 条 `missing`。接下来可选：把 87 条逐项核对后转 `verified`（重点看 `mmz-*`/`mmy-*` 的译文是否忠于原文），决定 `mmz-*`/`mmy-*`/`playwright-*` 是否归入「底层优化」组，或做 A3 变更检测。
 
 ---
 

@@ -52,7 +52,7 @@
 
 - **A0 词库审计**：已完成 2026-12-09，见 [SKILLS-ZH-AUDIT.md](SKILLS-ZH-AUDIT.md) 与 [skills-zh-sources.json](skills-zh-sources.json)。28 条里 5 条与来源逐句对应（待维护者确认后转 `verified`）、12 条是改写、11 条本机无来源；本机 92 项技能，词库覆盖约 30%。工具为 `scripts/audit-skills.mjs`。
 - **A1 来源与状态字段**：已完成 2026-12-09，版本 0.6.0。展示文本仍存 `skills-zh.json`，状态与来源存 `paper/skills-zh-sources.json`，构建时合并并校验；面板按 `verified / inferred / stale / missing` 决定详情内容。证据：`scripts/build-client.mjs`、`client-entry.mjs` 的 `skillDetails()`、`client-test.mjs` 13 项断言、`.dsh-preview/panel-{expanded,verified,min}.png`。
-- **A2 草稿生成**：从本机文档提取草稿并记录来源。完成标准：草稿不会自动写入已确认词库，生成失败时保留原词条。
+- **A2 草稿生成**：已完成 2026-12-09，版本 0.7.0。`scripts/draft-zh.mjs` 列出没有中文条目的技能并保留已写文案，`scripts/apply-drafts.mjs` 把草稿提升进 `skills-zh.json`；词库从 28 条扩到 103 条，本机 92 项技能全部覆盖，新条目一律记为 `inferred`，面板显示为「未核对的中文说明」。证据：`paper/skills-zh-drafts.json`、`skills-zh.json`、`client-test.mjs`、`.dsh-preview/panel-{wide,min}.png`。
 - **A3 变更检测**：检测文档变化并生成待复核草稿。完成标准：变更可追溯，用户确认前不覆盖已核对说明。
 - **A4 可选代码推断**：只对用户选定项目逐项分析。完成标准：结果明确标注推断来源，经过确认才能成为正式词条。
 
@@ -146,3 +146,14 @@ README 可能讲的是整个项目，未必覆盖单个技能的触发方式和�
 证据：`node client-test.mjs` 13 项通过；`node scripts/build-client.mjs --check` 无漂移；宽 400px 面板展开「改写」行 214px、「已核对」行 135px，240px 宽无横向溢出。
 遗留问题：真实页面里新标签的实际观感、键盘顺序未验证；A2 草稿生成、A3 变更检测未开始。
 回退方式：`skills-zh.json` 去掉状态合并逻辑即可回到 0.5.1 的展示；用户状态文件不受影响。
+
+### 阶段：A2 草稿生成
+日期：2026-12-09
+目标：让每个本机已安装技能都有中文短名和摘要，同时不把机器写的文案当成已核对内容。
+范围：`scripts/draft-zh.mjs`、`scripts/apply-drafts.mjs`、`skills-zh.json`、`paper/skills-zh-drafts.json`、构建校验、README、CHANGELOG。
+改动：新增两个脚本；75 个原本没有词条的技能补上中文短名与摘要，其中 54 条附完整中文译文，21 条原文已是中文只留摘要；词库从 28 条扩到 103 条。
+验证：逻辑测试（`client-test.mjs` 13 项，含词库与来源记录一致性、覆盖数下限）/ 本地渲染（400px 与 240px 无横向溢出，行高仍 38px）/ 真实页面未验证 / 用户试用无涉及。
+结果：通过（逻辑与本地渲染），真实页面待用户核验。
+证据：`node client-test.mjs` 13 项通过；`node scripts/draft-zh.mjs --check` 覆盖 92/92；`node scripts/apply-drafts.mjs --check` 无差异；`node scripts/build-client.mjs --check` 无漂移。
+遗留问题：87 条仍是 `inferred`，需要人工逐条核对后才能转 `verified`；75 个新条目沿用默认分组（扩展功能），是否需要归入「底层优化」未定；真实页面观感未验证。
+回退方式：`git revert` 本次提交即回到 28 条词库；`paper/skills-zh-drafts.json` 保留了全部文案，可随时重新提升。

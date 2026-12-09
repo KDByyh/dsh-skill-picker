@@ -207,10 +207,15 @@ for (const [name, meta] of Object.entries(dictionary)) {
   assert.ok(entry.source !== null && entry.source.path !== '' && entry.source.sha256 !== '', `${name} needs a source path and fingerprint`)
   if (entry.status === 'verified') verified += 1
   else inferred += 1
-  assert.equal(typeof meta.descriptionZh, 'string', `${name} keeps its Chinese text for display`)
+  // A skill whose original description is already Chinese only needs the short
+  // summary; anything else must carry a translation as well.
+  const zh = typeof meta.descriptionZh === 'string' ? meta.descriptionZh.trim() : ''
+  const summary = typeof meta.summaryZh === 'string' ? meta.summaryZh.trim() : ''
+  assert.ok(zh !== '' || summary !== '', `${name} needs Chinese text for the panel`)
 }
 assert.equal(verified + inferred + missing, Object.keys(dictionary).length)
 assert.equal(verified, 5, 'the five line-by-line translations are the reviewed ones')
+assert.ok(Object.keys(dictionary).length >= 92, 'the dictionary covers every skill installed here')
 ok('every dictionary entry has a provenance record with a matching status')
 
 // Popover placement: above while there is room, below when the chip is high on

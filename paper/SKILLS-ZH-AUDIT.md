@@ -4,6 +4,8 @@
 基线：0.5.1，`skills-zh.json` 28 条
 依据：[IMPROVEMENT-METHOD.md](IMPROVEMENT-METHOD.md) 第二阶段；方向见 [ROADMAP.md](ROADMAP.md) 方向 A。
 
+> 后续（2026-12-09，A2）：词库已扩到 103 条，本机 92 项技能全部有中文短名与摘要，其中 82 条带完整译文，5 条仍为 `verified`、87 条为 `inferred`、11 条为 `missing`。本文记录的是 A0 时点对当时 28 条的审计结论，逐条最新状态以 [skills-zh-sources.json](skills-zh-sources.json) 为准，草稿工作单在 [skills-zh-drafts.json](skills-zh-drafts.json)。
+
 ## 口径
 
 - 只读本机文件，不联网。

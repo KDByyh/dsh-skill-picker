@@ -33,9 +33,7 @@
 
 输入栏左侧有一个「技能」chip，显示当前会话目录里真正带描述的技能数，例如 `技能 12/76`。点开可以搜索、切换档位、勾选描述。面板会说明三件事：名字一条不删；未描述的技能仍可按名加载；锁定后的改动只给新会话。
 
-面板按 `skills-zh.json` 显示中文短名和原始技能名，搜索同时匹配中文、原名、原描述、中文译文和别名。技能分成「扩展功能」和「底层优化」两组，底层默认折叠，展开开关只影响列表显示。词库在构建时嵌入 `client.js`，不参与描述裁剪，也不写入目录偏好或冻结记录。词库没覆盖的技能回退到原名和原描述。
-
-每个技能默认只占一行 38px：左边复选框只管勾选，其余部分是展开按钮，点开后显示原名和说明。说明按词库的核对状态显示：已核对的译文单独显示；未核对的改写先给原描述，再标出「未核对的中文说明」；本机没有 `SKILL.md` 的条目只显示原名和「待补充」，不按名字猜用途。收起时详情不在 Tab 序里；触屏设备上整行高 44px。
+面板按 `skills-zh.json` 显示中文短名和原始技能名，搜索同时匹配中文、原名、原描述、中文译文和别名。技能分成「扩展功能」和「底层优化」两组，底层默认折叠，展开开关只影响列表显示。词库在构建时嵌入 `client.js`，不参与描述裁剪，也不写入目录偏好或冻结记录。词库没覆盖的技能回退到原名和原描述。每个技能默认只占一行 38px：左边复选框只管勾选，其余部分是展开按钮，点开后显示原名和说明。说明按词库的核对状态显示：已核对的译文单独显示；未核对的改写先给原描述，再标出「未核对的中文说明」；本机没有 `SKILL.md` 的条目只显示原名和「待补充」，不按名字猜用途。收起时详情不在 Tab 序里；触屏设备上整行高 44px。
 
 发送首条消息之前即可打开面板并保存。发送首条消息时，目录按当时的选择构建。打开面板、读取状态、保存偏好都不会触发锁定。
 
@@ -60,7 +58,7 @@
 
 ## 安装与回滚
 
-本包版本为 `0.6.0`。通过 DSH 的「插件 → 添加插件」选择这个目录的绝对路径安装。不要手动改 profile 的 `package.json`，也不要把源码复制进 profile 的 `node_modules`。本地目录安装后需要重启 DSH 才会加载新的 Host 和浏览器代码。
+本包版本为 `0.7.0`。通过 DSH 的「插件 → 添加插件」选择这个目录的绝对路径安装。不要手动改 profile 的 `package.json`，也不要把源码复制进 profile 的 `node_modules`。本地目录安装后需要重启 DSH 才会加载新的 Host 和浏览器代码。
 
 本地 link 安装不会把 peerDependency 自动装进这个目录。当前开发目录用 `node_modules\@deepseek-ai\schemastery` junction 指向 profile 里的同名包，Host 才能解析 `@deepseek-ai/schemastery`。删掉这个 junction 后，已安装的插件会在加载时找不到依赖。
 
@@ -70,7 +68,7 @@
 
 - 会话还没有建立 agent 时，面板读取技能列表会退回不带 scope 的全局层。首条消息之后目录按会话的 agent preset 层发布，两边的技能集合可能不同。
 - 面板只列 `modelInvocable` 的技能，和实际发布的目录保持一致。`disable-model-invocation` 的技能不会出现在面板里，但仍可按名显式调用。
-- 词库 28 条：5 条已核对（与本机 `SKILL.md` 逐句对应），12 条是待核对的改写，11 条在本机找不到对应技能。逐条来源和内容指纹在 `paper/skills-zh-sources.json`，核对结论在 `paper/SKILLS-ZH-AUDIT.md`。词库没覆盖的技能展开后显示原描述，不做在线翻译。
+- 词库 103 条：本机装的 92 项技能全部有中文短名和摘要，另 11 条对应的技能在本机没有安装。已核对状态的只有 5 条，其余 87 条是待核对的草稿，82 条带完整中文译文，21 条的原文本来就是中文、不再重复翻译。面板会把草稿标成「未核对的中文说明」。逐条来源和内容指纹在 `paper/skills-zh-sources.json`，核对结论在 `paper/SKILLS-ZH-AUDIT.md`，草稿工作单在 `paper/skills-zh-drafts.json`。词库没覆盖的技能展开后显示原描述，不做在线翻译。
 - 浏览器端需要 `react` 和 `react-dom` 从 DSH 的模块表提供；本插件不捆绑 React。
 
 ## 开发验证
@@ -85,12 +83,13 @@ $node = 'C:\Users\20475\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\
 & $node smoke.mjs
 & $node measure.mjs
 & $node scripts/build-client.mjs --check
+& $node scripts/apply-drafts.mjs --check
 & $node scripts/pack-check.mjs
 ```
 
-`client.js` 是生成物，源文件是 `client-entry.mjs`。改完源文件运行 `node scripts/build-client.mjs`，`--check` 会在两者不一致时失败。
+`client.js` 是生成物，源文件是 `client-entry.mjs`。改完源文件运行 `node scripts/build-client.mjs`，`--check` 会在两者不一致时失败。构建还会读 `paper/skills-zh-sources.json`，词库里有条目没有对应的来源记录时直接失败。
 
-词库的来源和可信度记在 `paper/skills-zh-sources.json`，由 `node scripts/audit-skills.mjs` 对照本机技能文档刷新；`--check` 只报告漂移。这个脚本读本机安装内容，所以不在 `npm test` 里。
+词库的日常流程：`scripts/draft-zh.mjs` 对照本机技能文档列出没有中文条目的技能（`--check` 在覆盖不全时失败），把中文写进 `paper/skills-zh-drafts.json` 后用 `scripts/apply-drafts.mjs` 提升进 `skills-zh.json`，再用 `scripts/audit-skills.mjs` 刷新来源记录。前两个脚本依赖本机安装内容，所以不在 `npm test` 里；`apply-drafts.mjs --check` 只比对仓库内两个文件，跟着 `npm test` 跑。
 
 `smoke.mjs` 需要能解析 `@deepseek-ai/schemastery`。开发区用 junction 指向本机 profile 里的同名包即可，不要把 `node_modules` 提交进仓库。`pack-check.mjs` 按 `files` 清单打包、解压，再从解压后的目录逐个 import 入口。
 
