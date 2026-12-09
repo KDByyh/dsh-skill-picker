@@ -1,0 +1,410 @@
+{
+  "generatedAt": "2026-12-09",
+  "dictionary": "skills-zh.json",
+  "environment": {
+    "userSkillRoot": "C:/Users/20475/.dsh/skills",
+    "pluginSkillRoots": "C:/Users/20475/.dsh/profiles/<profile>/node_modules",
+    "bundledArchive": "D:/dsh/resources/app.asar",
+    "installedSkills": 92,
+    "byOrigin": {
+      "user": 76,
+      "plugin": 10,
+      "bundled": 6
+    }
+  },
+  "entries": [
+    {
+      "name": "mma-contest-orchestrator",
+      "titleZh": "数学建模竞赛主控",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "rewrite",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-contest-orchestrator/SKILL.md",
+        "sha256": "bf7298e91bf3e7a2"
+      },
+      "note": "丢掉 baseline、replay、AUTO/COLLAB/LOCK 与 fork 协作"
+    },
+    {
+      "name": "mma-story",
+      "titleZh": "网文写作工具箱",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "rewrite",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-story/SKILL.md",
+        "sha256": "e490e04912e24e71"
+      },
+      "note": "丢掉作者习惯管理、本地 Dashboard 和触发词"
+    },
+    {
+      "name": "office",
+      "titleZh": "办公文档处理",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": "verified",
+      "fidelity": "verbatim",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "bundled",
+        "path": "dsh/node_modules/@deepseek-ai/dsh-skill-office/assets/office/SKILL.md",
+        "sha256": "62489e93485b8633"
+      },
+      "note": "与 SKILL.md 描述逐句对应"
+    },
+    {
+      "name": "ppt-master",
+      "titleZh": "演示文稿制作",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": "verified",
+      "fidelity": "verbatim",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/ppt-master/SKILL.md",
+        "sha256": "fa54144edbe2e24f"
+      },
+      "note": "与 SKILL.md 描述逐句对应"
+    },
+    {
+      "name": "dsh-doc",
+      "titleZh": "DSH 使用与插件文档",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": "verified",
+      "fidelity": "verbatim",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "bundled",
+        "path": "dsh/node_modules/@deepseek-ai/dsh-agent-preset/skills/dsh-doc/SKILL.md",
+        "sha256": "85fce40c8072ecf8"
+      },
+      "note": "与 SKILL.md 描述逐句对应"
+    },
+    {
+      "name": "mma-web-access",
+      "titleZh": "联网与网页操作",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "rewrite",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-web-access/SKILL.md",
+        "sha256": "50386ca5fd81cbf3"
+      },
+      "note": "丢掉“所有联网操作必须走它”和触发场景清单"
+    },
+    {
+      "name": "humanizer",
+      "titleZh": "写作去 AI 腔",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "rewrite",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/humanizer/SKILL.md",
+        "sha256": "38fbc617f9209d43"
+      },
+      "note": "丢掉覆盖的 AI 写作腔类型清单"
+    },
+    {
+      "name": "video-notes",
+      "titleZh": "视频笔记",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "rewrite",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/video-notes/SKILL.md",
+        "sha256": "9a1b29f2778d8002"
+      },
+      "note": "丢掉 yt-dlp 支持范围、清理音视频、只丢链接的用法"
+    },
+    {
+      "name": "grill-me",
+      "titleZh": "方案拷问",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "rewrite",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/grill-me/SKILL.md",
+        "sha256": "9b1c98881164361c"
+      },
+      "note": "丢掉“仅点名触发”这一使用限制"
+    },
+    {
+      "name": "mmz-workflow-orchestrator",
+      "titleZh": "建模工作流编排",
+      "group": "extension",
+      "status": "inferred",
+      "proposed": "verified",
+      "fidelity": "verbatim",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mmz-workflow-orchestrator/SKILL.md",
+        "sha256": "f387f2b6a812a999"
+      },
+      "note": "与 SKILL.md 描述逐句对应"
+    },
+    {
+      "name": "diagnose-windows-sandbox-acl",
+      "titleZh": "Windows 沙箱权限诊断",
+      "group": "system",
+      "status": "inferred",
+      "proposed": "verified",
+      "fidelity": "verbatim",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "bundled",
+        "path": "dsh/node_modules/@deepseek-ai/dsh-sandbox-windows-acl/assets/diagnose-windows-sandbox-acl/SKILL.md",
+        "sha256": "9c616c78892daeae"
+      },
+      "note": "与 SKILL.md 描述逐句对应"
+    },
+    {
+      "name": "mma-skill-audit-cleanup",
+      "titleZh": "技能库审计清理",
+      "group": "system",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "rewrite",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-skill-audit-cleanup/SKILL.md",
+        "sha256": "0b998c181be205fd"
+      },
+      "note": "丢掉归档清理脚本、冷库挂载开关和触发词"
+    },
+    {
+      "name": "office-docx",
+      "titleZh": "Word 文档",
+      "group": "system",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "rewrite",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "bundled",
+        "path": "dsh/node_modules/@deepseek-ai/dsh-skill-office/assets/office-docx/SKILL.md",
+        "sha256": "4a057d4b0f3f5c96"
+      },
+      "note": "前半对应原文，后半（标题层级、排版、产出物）是自行补充"
+    },
+    {
+      "name": "office-pptx",
+      "titleZh": "PPT 演示文稿",
+      "group": "system",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "rewrite",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "bundled",
+        "path": "dsh/node_modules/@deepseek-ai/dsh-skill-office/assets/office-pptx/SKILL.md",
+        "sha256": "060e1d44b8d5a595"
+      },
+      "note": "后半（文字、图片、表格、版式）是自行补充"
+    },
+    {
+      "name": "office-xlsx",
+      "titleZh": "Excel 表格",
+      "group": "system",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "rewrite",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "bundled",
+        "path": "dsh/node_modules/@deepseek-ai/dsh-skill-office/assets/office-xlsx/SKILL.md",
+        "sha256": "7b5a828e5fb028d3"
+      },
+      "note": "后半（公式、图表、格式、重算）是自行补充"
+    },
+    {
+      "name": "mma-story-long-write",
+      "titleZh": "长篇续写",
+      "group": "system",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "rewrite",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-story-long-write/SKILL.md",
+        "sha256": "1b2db5ba6fbcef70"
+      },
+      "note": "丢掉“只讨论结构/只写大纲/指定细纲”和触发方式"
+    },
+    {
+      "name": "mma-story-long-analyze",
+      "titleZh": "长篇拆解",
+      "group": "system",
+      "status": "inferred",
+      "proposed": null,
+      "fidelity": "rewrite",
+      "checkedAt": "2026-12-09",
+      "source": {
+        "type": "skill-md",
+        "origin": "user",
+        "path": "skills/mma-story-long-analyze/SKILL.md",
+        "sha256": "eda7402ed5a8d3e4"
+      },
+      "note": "丢掉 Stage 1/2 管道、落盘目录和触发方式"
+    },
+    {
+      "name": "memory-config",
+      "titleZh": "记忆功能配置",
+      "group": "extension",
+      "status": "missing",
+      "proposed": null,
+      "fidelity": "unknown",
+      "checkedAt": "2026-12-09",
+      "source": null,
+      "note": "本机没有同名技能文档，内容按名称推测"
+    },
+    {
+      "name": "memory-recall",
+      "titleZh": "查找以前的记录",
+      "group": "extension",
+      "status": "missing",
+      "proposed": null,
+      "fidelity": "unknown",
+      "checkedAt": "2026-12-09",
+      "source": null,
+      "note": "本机没有同名技能文档，内容按名称推测"
+    },
+    {
+      "name": "memory-to-skill",
+      "titleZh": "把流程沉淀成技能",
+      "group": "extension",
+      "status": "missing",
+      "proposed": null,
+      "fidelity": "unknown",
+      "checkedAt": "2026-12-09",
+      "source": null,
+      "note": "本机没有同名技能文档，内容按名称推测"
+    },
+    {
+      "name": "univer",
+      "titleZh": "Univer 工作目录",
+      "group": "extension",
+      "status": "missing",
+      "proposed": null,
+      "fidelity": "unknown",
+      "checkedAt": "2026-12-09",
+      "source": null,
+      "note": "本机没有同名技能文档，内容按名称推测"
+    },
+    {
+      "name": "univer-sheet",
+      "titleZh": "Univer 表格",
+      "group": "extension",
+      "status": "missing",
+      "proposed": null,
+      "fidelity": "unknown",
+      "checkedAt": "2026-12-09",
+      "source": null,
+      "note": "本机没有同名技能文档，内容按名称推测"
+    },
+    {
+      "name": "univer-doc",
+      "titleZh": "Univer 文档",
+      "group": "extension",
+      "status": "missing",
+      "proposed": null,
+      "fidelity": "unknown",
+      "checkedAt": "2026-12-09",
+      "source": null,
+      "note": "本机没有同名技能文档，内容按名称推测"
+    },
+    {
+      "name": "univer-slide",
+      "titleZh": "Univer 幻灯片",
+      "group": "extension",
+      "status": "missing",
+      "proposed": null,
+      "fidelity": "unknown",
+      "checkedAt": "2026-12-09",
+      "source": null,
+      "note": "本机没有同名技能文档，内容按名称推测"
+    },
+    {
+      "name": "univer-base",
+      "titleZh": "Univer 数据库",
+      "group": "extension",
+      "status": "missing",
+      "proposed": null,
+      "fidelity": "unknown",
+      "checkedAt": "2026-12-09",
+      "source": null,
+      "note": "本机没有同名技能文档，内容按名称推测"
+    },
+    {
+      "name": "univer-board",
+      "titleZh": "Univer 画布",
+      "group": "extension",
+      "status": "missing",
+      "proposed": null,
+      "fidelity": "unknown",
+      "checkedAt": "2026-12-09",
+      "source": null,
+      "note": "本机没有同名技能文档，内容按名称推测"
+    },
+    {
+      "name": "univer-cross-unit-formula",
+      "titleZh": "跨单元公式",
+      "group": "extension",
+      "status": "missing",
+      "proposed": null,
+      "fidelity": "unknown",
+      "checkedAt": "2026-12-09",
+      "source": null,
+      "note": "本机没有同名技能文档，内容按名称推测"
+    },
+    {
+      "name": "univer-embed",
+      "titleZh": "嵌入其他单元",
+      "group": "extension",
+      "status": "missing",
+      "proposed": null,
+      "fidelity": "unknown",
+      "checkedAt": "2026-12-09",
+      "source": null,
+      "note": "本机没有同名技能文档，内容按名称推测"
+    }
+  ]
+}

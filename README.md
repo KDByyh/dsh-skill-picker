@@ -90,6 +90,8 @@ $node = 'C:\Users\20475\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\
 
 `client.js` 是生成物，源文件是 `client-entry.mjs`。改完源文件运行 `node scripts/build-client.mjs`，`--check` 会在两者不一致时失败。
 
+词库的来源和可信度记在 `paper/skills-zh-sources.json`，由 `node scripts/audit-skills.mjs` 对照本机技能文档刷新；`--check` 只报告漂移。这个脚本读本机安装内容，所以不在 `npm test` 里。
+
 `smoke.mjs` 需要能解析 `@deepseek-ai/schemastery`。开发区用 junction 指向本机 profile 里的同名包即可，不要把 `node_modules` 提交进仓库。`pack-check.mjs` 按 `files` 清单打包、解压，再从解压后的目录逐个 import 入口。
 
 真实页面里的 chip 显示、搜索、键盘操作和保存反馈仍需在安装后验证；逻辑测试通过不等于页面验证通过。

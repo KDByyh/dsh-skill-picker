@@ -22,6 +22,7 @@
 - 功能面全部落地：`conversation.input.left` 的「技能」chip 和面板、`GET/PUT /dsh-skill-picker/state`、包装 `ctx.skills.snapshot` 按目录和会话裁描述。
 - 逻辑测试与打包检查全绿（2026-12-05 实跑，逐条 exit 0）。真实页面上的显示、点击、保存反馈**没有由 agent 验证**：本会话没有浏览器控制权。
 - 面板演进：0.3.0 独立样式表（`PANEL_CSS`）加分档控件；0.4.0 中文词库、扩展/底层分组和折叠开关；0.5.0 单项 38px 紧凑行、点开看详情、`descriptionZh` 完整译文；0.5.1 把词库扩到 28 条、每条都有 `descriptionZh`。几何和滚动行为都用 headless Chrome 量过，同样不等于线上验证。
+- 0.5.1 词库已审计（A0，2026-12-09）：28 条里 5 条与来源逐句对应、12 条是改写、11 条本机无来源。结果和逐条来源在 `paper/SKILLS-ZH-AUDIT.md` 与 `paper/skills-zh-sources.json`，刷新用 `scripts/audit-skills.mjs`。研发方向文档在 `paper/ROADMAP.md`，执行步骤在 `paper/IMPROVEMENT-METHOD.md`。
 
 ---
 
@@ -77,6 +78,8 @@
 | `client.js` | **生成物**，由 `scripts/build-client.mjs` 从 `client-entry.mjs` 产出，不要手改 |
 | `skills-zh.json` | 展示词库，28 条，每条都有 `descriptionZh`（中文短名、摘要、译文、别名、`group`）。构建输入，被嵌进 `client.js`；不参与裁剪，也不进状态文件 |
 | `scripts/pack-check.mjs` | 按 `files` 打包、解压、逐个 import 入口 |
+| `scripts/audit-skills.mjs` | 对照本机技能文档刷新词库来源记录；只写 `paper/skills-zh-sources.json`，`--check` 只报告漂移 |
+| `paper/ROADMAP.md` / `paper/IMPROVEMENT-METHOD.md` | 研发方向与执行步骤；`paper/SKILLS-ZH-AUDIT.md` 是 A0 审计结论，`paper/skills-zh-sources.json` 是逐条来源与指纹 |
 | `test.mjs` / `route-test.mjs` / `client-test.mjs` / `smoke.mjs` | 17 / 24 / 12 / 13 项断言；`smoke.mjs` 需要能解析 `@deepseek-ai/schemastery` |
 | `measure.mjs` | 量目录字符数，不依赖 DSH |
 | `cordis.patch.yml` | bundle patch，`id` 必须与包名一致，不能写行尾注释 |
@@ -140,7 +143,8 @@
 | 单项 38px 紧凑行、单个展开、收起 `inert`、窄窗折行 | 本地 headless 量过几何 + 逻辑测试 | `client-test.mjs`、`.dsh-preview/panel-{wide,expanded,narrow,min}.dom.html` |
 | `descriptionZh` 优先、摘要加原描述回退、暂无说明 | 逻辑通过 | `client-test.mjs` 的 `skillDetails` 用例 |
 | 词库 28 条、每条都有 `descriptionZh`、构建校验通过 | 通过 | `skills-zh.json`、`build-client --check` |
-| 0.5.1 译文的还原度 | **部分不符**；11 条原文不存在，无法核对 | 见第 5 节，对比 `~/.dsh/skills/*/SKILL.md` 原文 |
+| 0.5.1 词库审计 A0（28 条逐项对照来源与指纹） | 通过 | `paper/SKILLS-ZH-AUDIT.md`、`paper/skills-zh-sources.json`、`scripts/audit-skills.mjs` |
+| 译文的还原度 | 5 条逐句对应、12 条改写、11 条本机无来源 | 审计结论；`--check` 自洽 |
 | 打包后入口全部可 import | 通过 | `pack-check.mjs`（15 个文件） |
 | 真实页面：chip 显示、搜索、勾选、键盘、保存反馈、锁定提示 | **未验证** | 无浏览器控制权 |
 | Host 冷启动后首读、并发读写 | **未验证** | — |
@@ -156,7 +160,7 @@
 2. 走一遍人工清单（见第 10 节），把结果写回这份文件。不要凭推测把「未验证」改成「通过」。
 3. 确认 CI 首跑是否绿。`smoke.mjs` 和 `pack-check.mjs` 依赖本机 DSH 与 schemastery，所以没进 `test:ci`。
 4. 可选，需要用户点头才做：打 `v0.5.1` tag 和 GitHub Release、补仓库 description/topics、决定要不要去掉 `private` 发布到 npm。
-5. 词库待办：把 0.5.1 改写的 23 条按 `~/.dsh/skills/*/SKILL.md` 原文重翻，或删掉译文回退「摘要 + 原描述」；本机不存在的 11 条先移除或标注。需要用户先定方向。
+5. 词库方向（A0 已完成，A1 待用户决定）：审计结论是 5 条逐句对应、12 条改写、11 条本机无来源。先定三件事——这 5 条是否确认 `verified`；`inferred` 条目还显不显示改写文本、用什么标签；11 条 `missing` 留还是删。定完再按 `paper/IMPROVEMENT-METHOD.md` 做 schema、构建校验和面板回退（A1），并升版本号。
 
 ---
 

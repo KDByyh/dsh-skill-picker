@@ -55,7 +55,8 @@
     "test:ci": "node test.mjs && node route-test.mjs && node client-test.mjs && node scripts/build-client.mjs --check",
     "build:client": "node scripts/build-client.mjs",
     "check:client": "node scripts/build-client.mjs --check",
-    "pack:check": "node scripts/pack-check.mjs"
+    "pack:check": "node scripts/pack-check.mjs",
+    "audit:skills": "node scripts/audit-skills.mjs"
   },
   "dsh": {
     "bundle": {
