@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
  *
  *   GET /dsh-skill-picker/state?cwd=<path>&sessionId=<id>
  *     -> { skills: [{ name, description }], preference: { level, described },
- *          locked: null | { level, described } }
+ *          locked: null | { level, described }, warning?: string }
  *   PUT  same URL, body { level, described } -> the same shape
  *
  * `locked` is the preference frozen when the Session built its first catalog:
@@ -81,7 +81,14 @@ const TEXT = {
   retry: '重试',
   close: '关闭',
   locked: '本会话已锁定',
-  lockedDetail: '当前会话的目录已经按锁定时的选择生成，改档或改勾选只作用于此目录新建的会话。',
+  lockedDetail: '当前会话的目录已经按锁定时的选择生成。下面的设置只影响此目录新建的会话。',
+  currentSession: '当前会话',
+  newSessions: '此目录的新会话',
+  lockedCount: '本会话已锁定',
+  newSessionCount: '新会话将使用',
+  pendingSave: '保存中，等待保存后再发送。',
+  saveConfirmed: '当前会话尚未锁定时，保存后的设置会用于生成目录。',
+  listRefreshFailed: '设置已保存，但技能清单暂时读取失败。',
   editHint: '勾选只在「仅入口」档生效；切到其他档位不会清空已勾选项。',
   systemSwitch: '显示底层优化技能',
   extensionGroup: '扩展功能',
@@ -288,6 +295,7 @@ function normalizeState(raw) {
     skills,
     preference: normalizePreference(raw.preference),
     locked: raw.locked === null || raw.locked === undefined ? null : normalizePreference(raw.locked),
+    warning: typeof raw.warning === 'string' ? raw.warning : null,
   }
 }
 
@@ -664,6 +672,13 @@ function createChip(React, runtime = {}) {
           if (desiredRef.current === null) {
             preferenceRef.current = body.preference
             setState(body)
+             if (body.warning !== null) {
+               setErrorKind('refresh')
+               setError(TEXT.listRefreshFailed)
+             } else {
+               setErrorKind(null)
+               setError(null)
+             }
           }
         }
       } catch (failure) {
@@ -703,7 +718,7 @@ function createChip(React, runtime = {}) {
     }, [sessionId, hasCwd, hasState, drain])
 
     const retry = React.useCallback(() => {
-      if (state === null || errorKind === 'load') {
+      if (state === null || errorKind === 'load' || errorKind === 'refresh') {
         void loadState(false)
         return
       }
@@ -780,11 +795,13 @@ function createChip(React, runtime = {}) {
     const effective = effectiveSelection(preference, locked)
     const described = describedCount(skills, effective)
     const levelLabel = TEXT.levels[effective.level]?.label ?? effective.level
-    const chipLabel = typeof sessionId !== 'string'
-      ? TEXT.chip
-      : !hasCwd || state === null
+    const chipLabel = savingRef.current
+      ? `${TEXT.chip} · ${TEXT.saving}`
+      : typeof sessionId !== 'string'
         ? TEXT.chip
-        : `${TEXT.chip} ${described}/${skills.length}`
+        : !hasCwd || state === null
+          ? TEXT.chip
+          : `${TEXT.chip} ${described}/${skills.length}`
 
     const button = h('button', {
       type: 'button',
@@ -902,9 +919,12 @@ function createChip(React, runtime = {}) {
         h('p', { className: 'sp-alert' }, TEXT.noDisable),
         locked
           ? h('div', { className: 'sp-alert', 'data-tone': 'warn' },
-            h('strong', null, `${TEXT.locked}（${TEXT.levels[locked.level]?.label ?? locked.level}）`),
-            h('p', null, '修改仅影响此目录的新会话。'))
+            h('strong', null, `${TEXT.currentSession}：${TEXT.lockedCount} · ${describedCount(skills, locked)} 项带描述`),
+            h('p', null, `${TEXT.lockedDetail} 当前会话采用「${TEXT.levels[locked.level]?.label ?? locked.level}」。`))
           : null,
+        h('div', { className: 'sp-alert', 'data-tone': 'info' },
+          h('strong', null, `${TEXT.newSessions}：${TEXT.newSessionCount} · ${describedCount(skills, preference)} 项带描述`),
+          h('p', null, locked === null ? TEXT.saveConfirmed : '保存后，在此目录新建会话时使用下面的设置。')),
         // The level control and the filter share one row so the list keeps the
         // vertical space; at compact widths they wrap and each takes a full row.
         h('div', { className: 'sp-toolbar' },
@@ -962,7 +982,7 @@ function createChip(React, runtime = {}) {
     h('footer', { className: 'sp-foot' },
       error != null && h('div', { className: 'sp-feedback' },
         h('span', { role: 'alert', className: 'sp-error', title: error },
-          errorKind === 'save' ? '保存未确认，已显示上次确认的设置。' : TEXT.loadFailed),
+          errorKind === 'save' ? '保存未确认，已显示上次确认的设置。' : errorKind === 'refresh' ? TEXT.listRefreshFailed : TEXT.loadFailed),
         h('button', { type: 'button', className: 'sp-action', onClick: retry }, TEXT.retry),
       ),
       h('div', { role: 'status', className: 'sp-hint' }, busy ? TEXT.saving : ''),

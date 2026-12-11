@@ -148,6 +148,48 @@ ok('input normalization rejects relative cwd and unknown levels')
   assert.equal(store.frozen('s1'), undefined)
   ok('PUT stores the directory preference, reports no lock, and does not freeze')
 
+  // A failed durable write returns an error and restores the last confirmed value.
+  const failedStore = {
+    preference: () => ({ level: 'entry', described: ['mma-story'] }),
+    setPreference: () => ({ level: 'names', described: [] }),
+    restorePreference: () => {},
+    flush: async () => { throw new Error('disk full') },
+    frozen: () => undefined,
+  }
+  const failedRoute = createStateRoute({
+    store: failedStore,
+    defaultSelection: () => DEFAULTS,
+    listSkills: async () => SKILLS,
+  })
+  const failedPut = await failedRoute.handle({
+    method: 'PUT', url: url({ sessionId: 's1' }), headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ level: 'names', described: [] }),
+  })
+  assert.equal(failedPut.status, 500)
+  assert.deepEqual(failedPut.body.preference, DEFAULTS)
+  ok('a failed preference write is reported and keeps the previous confirmation')
+
+  // Saving can succeed even if the post-save skill refresh is temporarily down.
+  let refreshFails = true
+  const refreshStore = createSkillStore({ file: tempFile() })
+  await refreshStore.load()
+  const refreshRoute = createStateRoute({
+    store: refreshStore,
+    defaultSelection: () => DEFAULTS,
+    listSkills: async () => { if (refreshFails) throw new Error('list unavailable'); return SKILLS },
+  })
+  const refreshPut = await refreshRoute.handle({
+    method: 'PUT', url: url({ sessionId: 's1' }), headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ level: 'names', described: [] }),
+  })
+  assert.equal(refreshPut.status, 200)
+  assert.equal(refreshPut.body.warning, 'skill list unavailable after save')
+  assert.deepEqual(refreshPut.body.preference, { level: 'names', described: [] })
+  refreshFails = false
+  const refreshed = await refreshRoute.handle({ method: 'GET', url: url({ sessionId: 's1' }), headers: {} })
+  assert.deepEqual(refreshed.body.preference, { level: 'names', described: [] })
+  ok('a saved preference stays confirmed when the skill refresh fails')
+
   const other = await route.handle({ method: 'GET', url: url({ cwd: OTHER_CWD }), headers: {} })
   assert.deepEqual(other.body.preference, DEFAULTS)
   ok('another directory keeps its own preference')

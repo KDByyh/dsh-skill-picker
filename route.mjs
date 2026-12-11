@@ -59,20 +59,21 @@ function json(status, body, extraHeaders = {}) {
   }
 }
 
-/** Build the state response body from the store and the installed skills. */
-async function stateBody({ store, listSkills, cwd, sessionId, defaultSelection }) {
-  let skills
-  try {
-    skills = await listSkills(cwd, sessionId)
-  } catch (error) {
-    return json(500, { error: `skill list failed: ${error instanceof Error ? error.message : String(error)}` })
-  }
+/** Read and normalize the installed skills for a state response. */
+async function readSkills({ listSkills, cwd, sessionId }) {
+  const skills = await listSkills(cwd, sessionId)
   const rows = []
   for (const skill of Array.isArray(skills) ? skills : []) {
     if (skill === null || typeof skill !== 'object') continue
     if (typeof skill.name !== 'string' || skill.name.length === 0) continue
     rows.push({ name: skill.name, description: typeof skill.description === 'string' ? skill.description : '' })
   }
+  return rows
+}
+
+/** Build the state response body from the store and the installed skills. */
+async function stateBody({ store, listSkills, cwd, sessionId, defaultSelection, skills }) {
+  const rows = skills === undefined ? await readSkills({ listSkills, cwd, sessionId }) : skills
   const fallback = typeof defaultSelection === 'function' ? defaultSelection() : defaultSelection
   const preference = store.preference(cwd, fallback)
   const frozen = sessionId === undefined ? undefined : store.frozen(sessionId)
@@ -125,7 +126,11 @@ export function createStateRoute(options) {
     const sessionId = normalizeSessionId(url.searchParams.get('sessionId'))
 
     if (method === 'GET') {
-      return stateBody({ store, listSkills, cwd, sessionId, defaultSelection })
+      try {
+        return await stateBody({ store, listSkills, cwd, sessionId, defaultSelection })
+      } catch (error) {
+        return json(500, { error: 'skill list failed' })
+      }
     }
 
     const contentType = typeof headers['content-type'] === 'string' ? headers['content-type'].toLowerCase() : ''
@@ -154,9 +159,30 @@ export function createStateRoute(options) {
       { level: patch.level, described: patch.described ?? [] },
       { level: patch.level, described: [] },
     )
-    store.setPreference(cwd, selection)
-    await store.flush()
-    return stateBody({ store, listSkills, cwd, sessionId, defaultSelection })
+    const fallback = typeof defaultSelection === 'function' ? defaultSelection() : defaultSelection
+    const previous = store.preference(cwd, fallback)
+    const confirmed = store.setPreference(cwd, selection)
+    try {
+      await store.flush()
+    } catch {
+      store.restorePreference(cwd, previous)
+      return json(500, { error: 'preference could not be saved', preference: previous })
+    }
+
+    let skills
+    try {
+      skills = await readSkills({ listSkills, cwd, sessionId })
+    } catch {
+      // The preference is already durable. Report that separately so the UI can
+      // keep the confirmation and retry only the list refresh.
+      return json(200, {
+        skills: [],
+        preference: confirmed,
+        locked: sessionId === undefined ? null : (store.frozen(sessionId) ?? null),
+        warning: 'skill list unavailable after save',
+      })
+    }
+    return stateBody({ store, listSkills, cwd, sessionId, defaultSelection, skills })
   }
 
   return { path: ROUTE_PATH, handle }

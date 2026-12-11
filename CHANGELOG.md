@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1
+
+- Make preference writes awaitable: a failed atomic write returns an error, restores the last confirmed value in memory, and leaves the queue usable for a later retry.
+- Keep a successful preference save separate from a failed post-save skill-list refresh. The route returns the saved preference with a warning, and the panel reports that distinction.
+- Split the panel summary into the current Session's locked selection and the preference used by new Sessions in the same directory. Save and refresh states remain visible while editing.
+
 ## 0.7.0
 
 - Cover every skill installed here: the display dictionary grows from 28 to 103 entries, so all 92 local skills get a Chinese short name and a one-line summary instead of showing a raw identifier. 82 entries carry a full Chinese translation; the 21 whose original description is already Chinese keep the summary only.

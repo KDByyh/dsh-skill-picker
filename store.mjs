@@ -164,10 +164,14 @@ export function createSkillStore(options) {
   }
 
   function schedule() {
-    queue = queue.then(writeNow, writeNow).catch((error) => {
+    const next = queue.then(writeNow, writeNow)
+    queue = next.catch((error) => {
       onWarn(`skill-picker: could not persist state to ${file}: ${String(error)}`)
+      // Keep the queue usable after a failed write. The promise returned to the
+      // caller still rejects, so the request can report the real outcome.
+      return undefined
     })
-    return queue
+    return next
   }
 
   const store = {
@@ -225,6 +229,15 @@ export function createSkillStore(options) {
       prune()
       schedule()
       return copySelection(normalized)
+    },
+
+    /** Restore an in-memory preference after its scheduled write was rejected. */
+    restorePreference(cwd, selection, updatedAt = now()) {
+      const key = canonicalCwd(cwd)
+      if (key === undefined) return
+      const normalized = normalizeSelection(selection, { level: 'entry', described: [] })
+      state.preferences[key] = { ...normalized, updatedAt }
+      prune()
     },
 
     /**
