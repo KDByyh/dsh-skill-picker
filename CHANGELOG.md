@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.2
+
+- Organize source, tests, documentation and dictionary data into dedicated directories. Preserve the DSH entry points and update the package file list.
+- Expand the Chinese quick start, troubleshooting and contributor guide.
+
 ## 0.7.1
 
 - Make preference writes awaitable: a failed atomic write returns an error, restores the last confirmed value in memory, and leaves the queue usable for a later retry.

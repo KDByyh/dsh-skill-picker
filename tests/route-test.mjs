@@ -2,23 +2,25 @@
  * Unit tests for the durable store and the state route, plus the projection that
  * proves a shaped snapshot is what the published catalog carries.
  *
- *   node route-test.mjs
+ *   node tests/route-test.mjs
  */
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { createSkillStore, normalizeSelection } from './store.mjs'
-import { canonicalCwd } from './cwd.mjs'
-import { createStateRoute, normalizeCwd, ROUTE_PATH } from './route.mjs'
-import { shapeSkills } from './shape.mjs'
+import { createSkillStore, normalizeSelection } from '../src/store.mjs'
+import { canonicalCwd } from '../src/cwd.mjs'
+import { createStateRoute, normalizeCwd, ROUTE_PATH } from '../src/route.mjs'
+import { shapeSkills } from '../src/shape.mjs'
 
 let passed = 0
 const ok = (label) => { passed += 1; console.log('  ok  ' + label) }
 const tempFile = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'skill-picker-')), 'state.json')
 
 const CWD = path.resolve('C:/work/alpha')
+const alternateCwd = process.platform === 'win32' ? 'C:/work/alpha/' : CWD + '/./'
+const lookupCwd = process.platform === 'win32' ? 'c:\\work\\alpha' : CWD
 const OTHER_CWD = path.resolve('C:/work/beta')
 const DEFAULTS = { level: 'entry', described: ['mma-story'] }
 const SKILLS = [
@@ -93,13 +95,13 @@ const url = ({ cwd = CWD, sessionId } = {}) =>
   await store.flush()
   const raw = JSON.parse(fs.readFileSync(file, 'utf8'))
   const oldKey = Object.keys(raw.preferences)[0]
-  raw.preferences['C:/work/alpha/'] = raw.preferences[oldKey]
+  raw.preferences[alternateCwd] = raw.preferences[oldKey]
   delete raw.preferences[oldKey]
-  raw.freezes.s1 = { level: 'entry', described: [], cwd: 'C:/work/alpha/', frozenAt: FIXED_NOW }
+  raw.freezes.s1 = { level: 'entry', described: [], cwd: alternateCwd, frozenAt: FIXED_NOW }
   fs.writeFileSync(file, JSON.stringify(raw))
   const reopened = createSkillStore({ file, now: clock })
   await reopened.load()
-  assert.deepEqual(reopened.preference('c:\\work\\alpha', DEFAULTS), { level: 'names', described: [] })
+  assert.deepEqual(reopened.preference(lookupCwd, DEFAULTS), { level: 'names', described: [] })
   assert.equal(reopened.freezeRecord('s1').cwd, canonicalCwd(CWD))
   ok('stored spellings are adopted under one canonical cwd key')
 }
@@ -107,7 +109,7 @@ const url = ({ cwd = CWD, sessionId } = {}) =>
 assert.deepEqual(normalizeSelection({ level: 'bogus' }, { level: 'entry', described: [] }), { level: 'entry', described: [] })
 assert.equal(normalizeCwd('relative/path'), undefined)
 assert.equal(normalizeCwd(''), undefined)
-assert.equal(normalizeCwd('C:/work/alpha/'), canonicalCwd('C:/work/alpha'))
+assert.equal(normalizeCwd(alternateCwd), canonicalCwd(CWD))
 ok('input normalization rejects relative cwd and unknown levels')
 
 // ---------------------------------------------------------------- route ----
@@ -296,12 +298,12 @@ ok('input normalization rejects relative cwd and unknown levels')
   })
   const put = await route.handle({
     method: 'PUT',
-    url: url({ cwd: 'C:/work/alpha/' }),
+    url: url({ cwd: alternateCwd }),
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ level: 'names', described: [] }),
   })
   assert.equal(put.status, 200)
-  const get = await route.handle({ method: 'GET', url: url({ cwd: 'c:\\work\\alpha' }), headers: {} })
+  const get = await route.handle({ method: 'GET', url: url({ cwd: lookupCwd }), headers: {} })
   assert.deepEqual(get.body.preference, { level: 'names', described: [] })
   assert.deepEqual(store.preference(CWD, DEFAULTS), { level: 'names', described: [] })
   ok('route and store share one cwd key across slash, case, and trailing-separator spellings')

@@ -5,11 +5,11 @@
  * builds catalog summaries the way the filesystem provider does (description
  * capped at 500 characters), then reports rendered size per level.
  *
- *   ELECTRON_RUN_AS_NODE=1 "<Desktop exe>" measure.mjs
+ *   ELECTRON_RUN_AS_NODE=1 "<Desktop exe>" scripts/measure.mjs
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import { shapeSkills, estimateCatalogChars } from './shape.mjs'
+import { shapeSkills, estimateCatalogChars } from '../src/shape.mjs'
 
 const roots = [
   path.join(process.env.USERPROFILE ?? '', '.dsh', 'skills'),
@@ -60,12 +60,12 @@ for (const root of roots) {
   }
 }
 
-// Same token heuristic the picker's README quotes: CJK ~1 token, ASCII ~1/3.5.
+// Approximate token heuristic: CJK ~1 token, ASCII ~1/3.5.
 function tokens(chars) {
   return Math.round(chars / 2.3)
 }
 
-const described = (await import('./shape.mjs')).DEFAULT_DESCRIBED
+const described = (await import('../src/shape.mjs')).DEFAULT_DESCRIBED
 console.log(`skills: ${skills.length}`)
 console.log(`described by default: ${described.length} -> ${described.join(', ')}\n`)
 
@@ -77,7 +77,7 @@ for (const level of ['full', 'entry', 'names']) {
 }
 const base = rows[0]
 for (const row of rows) {
-  const saved = row.level === 'full' ? '—' : `-${String(Math.round((1 - row.chars / base.chars) * 100))}%`
+  const saved = row.level === 'full' || base.chars === 0 ? '—' : `-${String(Math.round((1 - row.chars / base.chars) * 100))}%`
   console.log(`${row.level.padEnd(6)} ${String(row.chars).padStart(7)} chars  ~${String(row.tokens).padStart(5)} tok  ${saved}`)
 }
 

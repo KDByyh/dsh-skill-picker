@@ -1,6 +1,6 @@
 {
   "name": "dsh-skill-picker",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "private": true,
   "description": "Ration the DSH session skill catalog: keep every skill name, spend descriptions only where they help routing.",
   "keywords": [
@@ -30,13 +30,13 @@
   },
   "files": [
     "index.mjs",
-    "wrap.mjs",
-    "shape.mjs",
-    "store.mjs",
-    "route.mjs",
-    "cwd.mjs",
+    "src/wrap.mjs",
+    "src/shape.mjs",
+    "src/store.mjs",
+    "src/route.mjs",
+    "src/cwd.mjs",
     "client.js",
-    "skills-zh.json",
+    "data/skills-zh.json",
     "cordis.patch.yml",
     "README.md",
     "LICENSE",
@@ -51,8 +51,9 @@
     "@deepseek-ai/schemastery": ">=0.1.0"
   },
   "scripts": {
-    "test": "node test.mjs && node route-test.mjs && node client-test.mjs && node smoke.mjs && node measure.mjs && node scripts/build-client.mjs --check && node scripts/apply-drafts.mjs --check",
-    "test:ci": "node test.mjs && node route-test.mjs && node client-test.mjs && node scripts/build-client.mjs --check && node scripts/apply-drafts.mjs --check",
+    "measure": "node scripts/measure.mjs",
+    "test": "node tests/test.mjs && node tests/route-test.mjs && node tests/client-test.mjs && node tests/smoke.mjs && node scripts/measure.mjs && node scripts/build-client.mjs --check && node scripts/apply-drafts.mjs --check",
+    "test:ci": "node tests/test.mjs && node tests/route-test.mjs && node tests/client-test.mjs && node scripts/build-client.mjs --check && node scripts/apply-drafts.mjs --check",
     "build:client": "node scripts/build-client.mjs",
     "check:client": "node scripts/build-client.mjs --check",
     "pack:check": "node scripts/pack-check.mjs",

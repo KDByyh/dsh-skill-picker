@@ -1,12 +1,12 @@
 # dsh-skill-picker 面板改版建议
 
-适用基线：插件 `0.2.1`，仓库 `E:\dsh-skill-picker`。从聊天输入框左侧工具栏的「技能」按钮打开。改动集中在 [client-entry.mjs](<../client-entry.mjs>)，沿用现有 Slot、Portal、状态接口和保存队列。
+适用基线：插件 `0.2.1`，仓库 `<仓库根目录>`。从聊天输入框左侧工具栏的「技能」按钮打开。改动集中在 [src/client-entry.mjs](<../src/client-entry.mjs>)，沿用现有 Slot、Portal、状态接口和保存队列。
 
 三档都保留全部技能名。勾选只在「仅入口」档生效，切档不清空已勾选项。首次生成目录前，修改对当前会话生效；锁定后，修改只影响同一目录的新会话。保留锁定提示，并把它放在档位上方。
 
 ## CSS
 
-将样式放入 `client-entry.mjs` 的模块级 `PANEL_CSS` 模板字符串，用 `h('style', null, PANEL_CSS)` 随面板挂载。现有构建脚本不转译 JSX 或处理 CSS import。常规高度只滚动列表，短面板改由中段滚动，两种情况下标题和页脚都保持固定。
+将样式放入 `src/client-entry.mjs` 的模块级 `PANEL_CSS` 模板字符串，用 `h('style', null, PANEL_CSS)` 随面板挂载。现有构建脚本不转译 JSX 或处理 CSS import。常规高度只滚动列表，短面板改由中段滚动，两种情况下标题和页脚都保持固定。
 
 ```css
 .dsh-sp {
@@ -198,7 +198,7 @@ Pill 表示正在编辑的档位是否保留该技能的描述。技能没有原
 ```powershell
 node scripts/build-client.mjs
 node scripts/build-client.mjs --check
-node client-test.mjs
+node tests/client-test.mjs
 ```
 
 ## 页面验收和回退

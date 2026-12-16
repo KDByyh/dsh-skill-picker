@@ -1,20 +1,20 @@
 # 词库来源审计（A0）
 
 日期：2026-12-09
-基线：0.5.1，`skills-zh.json` 28 条
+基线：0.5.1，`data/skills-zh.json` 28 条
 依据：[IMPROVEMENT-METHOD.md](IMPROVEMENT-METHOD.md) 第二阶段；方向见 [ROADMAP.md](ROADMAP.md) 方向 A。
 
-> 后续（2026-12-09，A2）：词库已扩到 103 条，本机 92 项技能全部有中文短名与摘要，其中 82 条带完整译文，5 条仍为 `verified`、87 条为 `inferred`、11 条为 `missing`。本文记录的是 A0 时点对当时 28 条的审计结论，逐条最新状态以 [skills-zh-sources.json](skills-zh-sources.json) 为准，草稿工作单在 [skills-zh-drafts.json](skills-zh-drafts.json)。
+> 后续（2026-12-09，A2）：词库已扩到 103 条，本机 92 项技能全部有中文短名与摘要，其中 82 条带完整译文，5 条仍为 `verified`、87 条为 `inferred`、11 条为 `missing`。本文记录的是 A0 时点对当时 28 条的审计结论，逐条最新状态以 [skills-zh-sources.json](../paper/skills-zh-sources.json) 为准，草稿工作单在 [skills-zh-drafts.json](../paper/skills-zh-drafts.json)。
 
 ## 口径
 
 - 只读本机文件，不联网。
-- 来源顺序：`~/.dsh/skills`（用户技能）→ `~/.dsh/profiles/*/node_modules`（插件技能）→ `D:\dsh\resources\app.asar`（内置技能包内的 `SKILL.md`）。
+- 来源顺序：`~/.dsh/skills`（用户技能）→ `~/.dsh/profiles/*/node_modules`（插件技能）→ `<DSH_APP_ASAR>`（内置技能包内的 `SKILL.md`）。
 - 只认 `SKILL.md` frontmatter 的 `description`。没有读 README；本机也没有由插件运行时代码注册、不带 `SKILL.md` 的技能。
 - 来源指纹取 `SKILL.md` 全文 SHA-256 的前 16 位，用于后续变更检测。
 - 模型目录里的描述会被截到 500 字符，审计用的是全文。
 
-本机盘点：92 项带 `SKILL.md` 的技能，用户 76、插件 10、内置 6。词库覆盖其中 28 项，约 30%。逐条记录在 [skills-zh-sources.json](skills-zh-sources.json)。
+本机盘点：92 项带 `SKILL.md` 的技能，用户 76、插件 10、内置 6。词库覆盖其中 28 项，约 30%。逐条记录在 [skills-zh-sources.json](../paper/skills-zh-sources.json)。
 
 ## 结论
 
@@ -56,7 +56,7 @@
 | `mma-story-long-write` | 用户 | 1b2db5ba6fbcef70 | 丢掉「只讨论结构／只写大纲／指定细纲」和触发方式 |
 | `mma-story-long-analyze` | 用户 | eda7402ed5a8d3e4 | 丢掉 Stage 1/2 管道、落盘目录、触发方式 |
 
-原文与现文的完整对照在 `skills-zh.json` 和上表所列来源文件中，按指纹可以确认两边都没换过。取原文的命令：
+原文与现文的完整对照在 `data/skills-zh.json` 和上表所列来源文件中，按指纹可以确认两边都没换过。取原文的命令：
 
 ```powershell
 Get-Content "$env:USERPROFILE\.dsh\skills\mma-story\SKILL.md" -TotalCount 8
@@ -79,7 +79,7 @@ Get-Content "$env:USERPROFILE\.dsh\skills\mma-story\SKILL.md" -TotalCount 8
 ## 五、可复现命令
 
 ```powershell
-$node = 'C:\Users\20475\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe'
+$node = 'node'
 & $node scripts/audit-skills.mjs            # 刷新 paper/skills-zh-sources.json
 & $node scripts/audit-skills.mjs --check     # 只报告漂移，不写文件
 ```
@@ -92,4 +92,4 @@ $node = 'C:\Users\20475\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\
 2. `inferred` 条目先显示原描述，改写文本放在「未核对的中文说明」标题下；`stale` 用「来源已变化，待复核的中文说明」。
 3. 11 条 `missing` 保留，面板只显示原名和「待补充」。
 
-A1 已实现：`skills-zh.json` 只存展示文本，状态和来源来自本文件旁边的记录，构建时合并并校验；构建脚本在缺记录、状态非法，或 `verified`/`inferred`/`stale` 没有来源路径与指纹时报错。面板逻辑在 `client-entry.mjs` 的 `skillDetails()`，测试见 `client-test.mjs`。
+A1 已实现：`data/skills-zh.json` 只存展示文本，状态和来源来自本文件旁边的记录，构建时合并并校验；构建脚本在缺记录、状态非法，或 `verified`/`inferred`/`stale` 没有来源路径与指纹时报错。面板逻辑在 `src/client-entry.mjs` 的 `skillDetails()`，测试见 `tests/client-test.mjs`。

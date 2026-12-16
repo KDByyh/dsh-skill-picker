@@ -18,7 +18,7 @@ import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const dictionaryPath = path.join(root, 'skills-zh.json')
+const dictionaryPath = path.join(root, 'data/skills-zh.json')
 const draftPath = path.join(root, 'paper', 'skills-zh-drafts.json')
 const check = process.argv.includes('--check')
 
@@ -156,7 +156,7 @@ if (fs.existsSync(asarPath)) {
 const dictionary = JSON.parse(fs.readFileSync(dictionaryPath, 'utf8'))
 // The file lists every installed skill, so a refresh never discards wording
 // that has already been written or promoted: `applied` says whether the entry
-// is in skills-zh.json yet.
+// is in data/skills-zh.json yet.
 let previous = new Map()
 if (fs.existsSync(draftPath)) {
   const earlier = JSON.parse(fs.readFileSync(draftPath, 'utf8'))

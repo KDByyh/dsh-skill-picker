@@ -1,13 +1,13 @@
 /**
  * Plain-node tests for catalog shaping and the snapshot wrapper, runnable
  * without DSH:
- *   node test.mjs
+ *   node tests/test.mjs
  */
 import assert from 'node:assert/strict'
 import path from 'node:path'
-import { shapeSkills, estimateCatalogChars } from './shape.mjs'
-import { installSnapshotFilter } from './wrap.mjs'
-import { canonicalCwd } from './cwd.mjs'
+import { shapeSkills, estimateCatalogChars } from '../src/shape.mjs'
+import { installSnapshotFilter } from '../src/wrap.mjs'
+import { canonicalCwd } from '../src/cwd.mjs'
 
 const skills = [
   { name: 'mma-story', description: 'a'.repeat(40), invocation: { modelInvocable: true, userInvocable: true } },

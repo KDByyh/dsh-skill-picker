@@ -3,7 +3,7 @@
  * `window.__ModuleLoader__` that captures the generated bundle and exercises
  * its Slot registration without a DOM.
  *
- *   node client-test.mjs
+ *   node tests/client-test.mjs
  */
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
@@ -26,7 +26,7 @@ import {
   setDescribed,
   skillDetails,
   stateUrl,
-} from './client-entry.mjs'
+} from '../src/client-entry.mjs'
 
 let passed = 0
 const ok = (label) => { passed += 1; console.log('  ok  ' + label) }
@@ -189,8 +189,8 @@ ok('expanded rows prefer a reviewed translation and label everything else')
 
 // The shipped dictionary and its provenance record must agree: the build
 // refuses to embed a translation whose status it cannot find.
-const dictionary = JSON.parse(await readFile(new URL('./skills-zh.json', import.meta.url), 'utf8'))
-const record = JSON.parse(await readFile(new URL('./paper/skills-zh-sources.json', import.meta.url), 'utf8'))
+const dictionary = JSON.parse(await readFile(new URL('../data/skills-zh.json', import.meta.url), 'utf8'))
+const record = JSON.parse(await readFile(new URL('../paper/skills-zh-sources.json', import.meta.url), 'utf8'))
 const recorded = new Map(record.entries.map(entry => [entry.name, entry]))
 let verified = 0
 let inferred = 0
@@ -257,7 +257,7 @@ globalThis.window = {
     load(value) { registration = value },
   },
 }
-await import('./client.js')
+await import('../client.js')
 assert.ok(registration !== undefined, 'client.js must register with the module loader')
 assert.equal(registration.id, 'dsh-skill-picker')
 assert.equal(typeof registration.factory, 'function')

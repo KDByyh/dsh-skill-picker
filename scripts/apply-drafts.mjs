@@ -2,7 +2,7 @@
  * Promote drafted display text into the shipped dictionary (improvement plan A2).
  *
  * `scripts/draft-zh.mjs` writes the worklist and carries any Chinese written
- * into it; this script copies that wording into `skills-zh.json` so the panel
+ * into it; this script copies that wording into `data/skills-zh.json` so the panel
  * can use it. Only drafts that have both a title and a summary are promoted,
  * existing entries are never rewritten, and status stays out of the dictionary:
  * `scripts/audit-skills.mjs` records every promoted skill as `inferred`, which
@@ -17,7 +17,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const dictionaryPath = path.join(root, 'skills-zh.json')
+const dictionaryPath = path.join(root, 'data/skills-zh.json')
 const draftPath = path.join(root, 'paper', 'skills-zh-drafts.json')
 const check = process.argv.includes('--check')
 
@@ -40,7 +40,7 @@ for (const draft of filled) {
     continue
   }
   if (current.titleZh !== wanted.titleZh || current.summaryZh !== wanted.summaryZh) {
-    problems.push(`${draft.name}: the draft and skills-zh.json disagree`)
+    problems.push(`${draft.name}: the draft and data/skills-zh.json disagree`)
     continue
   }
   if (wanted.descriptionZh !== '' && current.descriptionZh !== wanted.descriptionZh) {
@@ -58,7 +58,7 @@ if (problems.length > 0) {
 
 if (check) {
   if (added.length > 0 || problems.length > 0) {
-    console.error('skills-zh.json is behind the drafts; run: node scripts/apply-drafts.mjs')
+    console.error('data/skills-zh.json is behind the drafts; run: node scripts/apply-drafts.mjs')
     process.exit(1)
   }
   console.log('the dictionary matches the drafts')
@@ -71,7 +71,7 @@ if (check) {
   }
   if (added.length > 0) {
     fs.writeFileSync(dictionaryPath, `${JSON.stringify(dictionary, null, 2)}\n`)
-    console.log(`wrote skills-zh.json with ${added.length} new ${added.length === 1 ? 'entry' : 'entries'}`)
+    console.log(`wrote data/skills-zh.json with ${added.length} new ${added.length === 1 ? 'entry' : 'entries'}`)
   } else {
     console.log('nothing to add')
   }

@@ -1,5 +1,5 @@
 /**
- * Build `client.js` from `client-entry.mjs`, or verify that the checked-in
+ * Build `client.js` from `src/client-entry.mjs`, or verify that the checked-in
  * artifact is current.
  *
  * The browser module table loads classic scripts that call
@@ -16,7 +16,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const sourcePath = path.join(root, 'client-entry.mjs')
+const sourcePath = path.join(root, 'src/client-entry.mjs')
 const outputPath = path.join(root, 'client.js')
 const manifestPath = path.join(root, 'package.json')
 const recordPath = path.join(root, 'paper', 'skills-zh-sources.json')
@@ -30,22 +30,22 @@ const manifest = JSON.parse(manifestText)
 
 // The display dictionary is a build input: it ships inside client.js so the
 // browser half needs no extra route or runtime fetch.
-const dictionaryPath = path.join(root, 'skills-zh.json')
+const dictionaryPath = path.join(root, 'data/skills-zh.json')
 const skillsZh = JSON.parse(await fs.readFile(dictionaryPath, 'utf8'))
 if (!skillsZh || typeof skillsZh !== 'object' || Array.isArray(skillsZh)) {
-  throw new Error('skills-zh.json: expected an object keyed by skill name')
+  throw new Error('data/skills-zh.json: expected an object keyed by skill name')
 }
 for (const [name, meta] of Object.entries(skillsZh)) {
   const object = meta && typeof meta === 'object' && !Array.isArray(meta)
   if (!name.trim() || !object) {
-    throw new Error(`skills-zh.json: invalid entry for ${name}`)
+    throw new Error(`data/skills-zh.json: invalid entry for ${name}`)
   }
   const text = key => !Object.hasOwn(meta, key) || (typeof meta[key] === 'string' && meta[key].trim() !== '')
   const aliasesOk = !Object.hasOwn(meta, 'aliases') ||
     (Array.isArray(meta.aliases) && meta.aliases.every(alias => typeof alias === 'string' && alias.trim() !== ''))
   const groupOk = !Object.hasOwn(meta, 'group') || ['system', 'extension'].includes(meta.group)
   if (!text('titleZh') || !text('summaryZh') || !text('descriptionZh') || !aliasesOk || !groupOk) {
-    throw new Error(`skills-zh.json: invalid entry for ${name}`)
+    throw new Error(`data/skills-zh.json: invalid entry for ${name}`)
   }
 }
 
@@ -85,10 +85,10 @@ for (const [name, meta] of Object.entries(skillsZh)) {
 const skillsZhLiteral = JSON.stringify(JSON.stringify(skillsZh))
 
 if (/^import\s/m.test(source)) {
-  throw new Error('client-entry.mjs must not contain top-level imports; the client bundle is a single script')
+  throw new Error('src/client-entry.mjs must not contain top-level imports; the client bundle is a single script')
 }
 if (/^export\s+default\s/m.test(source)) {
-  throw new Error('client-entry.mjs must not contain a default export')
+  throw new Error('src/client-entry.mjs must not contain a default export')
 }
 
 /** Strip only line-leading `export ` keywords; identifiers and comments stay untouched. */

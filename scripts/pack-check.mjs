@@ -65,18 +65,18 @@ try {
   // package.json must agree with what the tarball actually carries.
   assert.ok(selected.includes('client.js'), 'files must include client.js')
   assert.ok(selected.includes('index.mjs'), 'files must include index.mjs')
-  for (const module of ['wrap.mjs', 'shape.mjs', 'store.mjs', 'route.mjs', 'cwd.mjs']) {
+  for (const module of ['src/wrap.mjs', 'src/shape.mjs', 'src/store.mjs', 'src/route.mjs', 'src/cwd.mjs']) {
     assert.ok(selected.includes(module), `files must include ${module}`)
   }
   assert.ok(selected.includes('locale/en.json') && selected.includes('locale/zh.json'), 'files must include both locales')
   assert.ok(selected.includes('icon.svg'), 'files must include the icon')
   assert.ok(selected.includes('cordis.patch.yml'), 'files must include the patch')
 
-  const tar = spawnSync('tar.exe', ['-czf', tarball, '-C', staging, '.'], { stdio: 'inherit' })
-  assert.equal(tar.status, 0, 'tar.exe must create the package archive')
+  const tar = spawnSync('tar', ['-czf', tarball, '-C', staging, '.'], { stdio: 'inherit' })
+  assert.equal(tar.status, 0, 'tar must create the package archive')
   await fsp.mkdir(extracted, { recursive: true })
-  const untar = spawnSync('tar.exe', ['-xzf', tarball, '-C', extracted], { stdio: 'inherit' })
-  assert.equal(untar.status, 0, 'tar.exe must extract the package archive')
+  const untar = spawnSync('tar', ['-xzf', tarball, '-C', extracted], { stdio: 'inherit' })
+  assert.equal(untar.status, 0, 'tar must extract the package archive')
 
   const packed = (await walk(extracted)).sort()
   assert.deepEqual(packed, selected.sort(), 'the extracted package must carry exactly the declared files')
@@ -99,7 +99,7 @@ try {
 
   // The extracted copy has no node_modules. Borrow the installed peer dependency
   // for this check without writing into the profile.
-  const peer = path.join(process.env.DSH_PROFILE_DIR ?? '', 'node_modules', '@deepseek-ai', 'schemastery')
+  const peer = path.resolve(process.env.DSH_PROFILE_DIR ?? root, 'node_modules', '@deepseek-ai', 'schemastery')
   if (fs.existsSync(peer)) {
     const target = path.join(extracted, 'node_modules', '@deepseek-ai', 'schemastery')
     await fsp.mkdir(path.dirname(target), { recursive: true })
@@ -111,10 +111,10 @@ try {
   assert.equal(index.name, 'dsh-skill-picker')
   assert.equal(typeof index.apply, 'function')
   assert.ok(index.Config !== undefined)
-  for (const module of ['wrap.mjs', 'shape.mjs', 'store.mjs', 'route.mjs', 'cwd.mjs']) {
+  for (const module of ['src/wrap.mjs', 'src/shape.mjs', 'src/store.mjs', 'src/route.mjs', 'src/cwd.mjs']) {
     await import(url(module))
   }
-  const shape = await import(url('shape.mjs'))
+  const shape = await import(url('src/shape.mjs'))
   assert.equal(shape.DEFAULT_DESCRIBED.length, 12)
 
   // The client bundle registers under the package's module id and exposes a

@@ -19,11 +19,11 @@
 import path from 'node:path'
 import { homedir } from 'node:os'
 import z from '@deepseek-ai/schemastery'
-import { canonicalCwd } from './cwd.mjs'
-import { DEFAULT_DESCRIBED } from './shape.mjs'
-import { createSkillStore } from './store.mjs'
-import { createStateRoute, MAX_BODY_BYTES } from './route.mjs'
-import { installSnapshotFilter } from './wrap.mjs'
+import { canonicalCwd } from './src/cwd.mjs'
+import { DEFAULT_DESCRIBED } from './src/shape.mjs'
+import { createSkillStore } from './src/store.mjs'
+import { createStateRoute, MAX_BODY_BYTES } from './src/route.mjs'
+import { installSnapshotFilter } from './src/wrap.mjs'
 
 export const name = 'dsh-skill-picker'
 

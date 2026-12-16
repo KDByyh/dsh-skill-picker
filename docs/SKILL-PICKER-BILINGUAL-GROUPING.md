@@ -4,9 +4,9 @@
 
 ## 数据层：给面板加展示信息
 
-[客户端状态](<../client-entry.mjs#L480-L529>) 已经拿到 `{ name, description }`。用原始 `name` 精确匹配词库，另生成展示行；勾选、React key、保存和计数仍用原数据。词库不参与 [shape.mjs](<../shape.mjs>) 的描述裁剪，不修改 [route.mjs](<../route.mjs>)、[store.mjs](<../store.mjs>)、默认勾选或冻结记录。折叠状态只存在浏览器的 React state，不写入 GET/PUT 所用的目录偏好。
+[客户端状态](<../src/client-entry.mjs#L480-L529>) 已经拿到 `{ name, description }`。用原始 `name` 精确匹配词库，另生成展示行；勾选、React key、保存和计数仍用原数据。词库不参与 [src/shape.mjs](<../src/shape.mjs>) 的描述裁剪，不修改 [src/route.mjs](<../src/route.mjs>)、[src/store.mjs](<../src/store.mjs>)、默认勾选或冻结记录。折叠状态只存在浏览器的 React state，不写入 GET/PUT 所用的目录偏好。
 
-建议新增根目录 `skills-zh.json`。`titleZh` 用来扫描列表，`summaryZh` 用一句话讲清能做什么，`aliases` 只用于搜索，不是调用别名。首批覆盖默认勾选项和少量底层技能即可；未知技能回退到原名和原描述。原描述可能已经是中文，第二行始终叫「原名」，不要笼统标作「英文」。
+建议新增根目录 `data/skills-zh.json`。`titleZh` 用来扫描列表，`summaryZh` 用一句话讲清能做什么，`aliases` 只用于搜索，不是调用别名。首批覆盖默认勾选项和少量底层技能即可；未知技能回退到原名和原描述。原描述可能已经是中文，第二行始终叫「原名」，不要笼统标作「英文」。
 
 ```json
 {
@@ -33,7 +33,7 @@
 分类优先级：词库中合法的精确分组优先；其次才用维护者核准的前缀白名单；其余都归扩展功能。首版建议空白名单，只维护精确分组。`dsh-doc` 有 `dsh-` 前缀却面向用户，ACL 诊断又没有这个前缀；把整个命名空间折起来容易漏掉用户想找的技能。误分修正词库即可，无需迁移任何用户数据。
 
 ```js
-// client-entry.mjs：接收构建时注入的 SKILLS_ZH。
+// src/client-entry.mjs：接收构建时注入的 SKILLS_ZH。
 const SYSTEM_PREFIXES = []
 const searchKey = value => value.normalize('NFKC').toLowerCase().trim()
 
@@ -63,9 +63,9 @@ export function findSkillGroups(skills, query, dictionary, prefixes = SYSTEM_PRE
 
 ```js
 // scripts/build-client.mjs：在生成 output 前读取词库，构建时校验。
-const skillsZh = JSON.parse(await fs.readFile(path.join(root, 'skills-zh.json'), 'utf8'))
+const skillsZh = JSON.parse(await fs.readFile(path.join(root, 'data/skills-zh.json'), 'utf8'))
 if (!skillsZh || typeof skillsZh !== 'object' || Array.isArray(skillsZh)) {
-  throw new Error('skills-zh.json: expected an object keyed by skill name')
+  throw new Error('data/skills-zh.json: expected an object keyed by skill name')
 }
 for (const [name, meta] of Object.entries(skillsZh)) {
   const object = meta && typeof meta === 'object' && !Array.isArray(meta)
@@ -74,7 +74,7 @@ for (const [name, meta] of Object.entries(skillsZh)) {
       (Object.hasOwn(meta, 'group') && !['system', 'extension'].includes(meta.group)) ||
       (Object.hasOwn(meta, 'aliases') && (!Array.isArray(meta.aliases) ||
         !meta.aliases.every(alias => typeof alias === 'string' && alias.trim())))) {
-    throw new Error(`skills-zh.json: invalid entry for ${name}`)
+    throw new Error(`data/skills-zh.json: invalid entry for ${name}`)
   }
 }
 ```
@@ -91,7 +91,7 @@ for (const [name, meta] of Object.entries(skillsZh)) {
 
 ## React 接入示例
 
-沿用现有 `h()` 写法。下面以 [现有面板](<../client-entry.mjs#L530-L630>) 为接入点：替换原来的 `filter/visible` 与列表块，把 `systemControl` 放在搜索框之后、`.sp-controls` 内。档位、页脚、Escape 和 Portal 都保持原样。将需要复用的可见文案收进 `TEXT`；如果面板以后支持切换界面语言，再走 Client locale，技能词库仍独立。
+沿用现有 `h()` 写法。下面以 [现有面板](<../src/client-entry.mjs#L530-L630>) 为接入点：替换原来的 `filter/visible` 与列表块，把 `systemControl` 放在搜索框之后、`.sp-controls` 内。档位、页脚、Escape 和 Portal 都保持原样。将需要复用的可见文案收进 `TEXT`；如果面板以后支持切换界面语言，再走 Client locale，技能词库仍独立。
 
 ```js
 // 放到 SkillPickerChip 的 Hook 区，不要写在提前 return 之后。
@@ -256,6 +256,6 @@ const groupedList = h('div', {
 - 分类：用 `dsh-doc` 验证精确分组可以覆盖前缀；未知项应留在扩展功能。首次打开时底层项不可见、不可 Tab；用 `ACL` 或「权限不足」搜索时，即使没展开也应提示命中数量。
 - 数据：开关、搜索、词库翻译都不发 PUT；修改实际勾选时请求仍使用原名。三档切换、锁定、生效目录和统计沿用现状。切回「仅入口」后，原有勾选仍在。
 - 页面：检查窄窗、浅深色、键盘和减少动态效果设置，确认底层组展开后只有一个滚动区域，标题与页脚固定，Esc 回到「技能」按钮；检查极短锚定空间下开关和列表仍能滚到。
-- 构建：接入后执行 `node scripts/build-client.mjs`、`node scripts/build-client.mjs --check` 和 `node client-test.mjs`。加测词库缺项、前缀冲突、中文搜索及只命中折叠组。回退时撤回词库、客户端和构建脚本的改动，再重新生成客户端；用户偏好和冻结记录无需改动。
+- 构建：接入后执行 `node scripts/build-client.mjs`、`node scripts/build-client.mjs --check` 和 `node tests/client-test.mjs`。加测词库缺项、前缀冲突、中文搜索及只命中折叠组。回退时撤回词库、客户端和构建脚本的改动，再重新生成客户端；用户偏好和冻结记录无需改动。
 
 本次核对了现有客户端接线、构建方式和运行时主题变量。未执行构建或测试命令，新增方案未在真实页面验证。

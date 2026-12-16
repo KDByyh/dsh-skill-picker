@@ -50,9 +50,9 @@
 
 ### 阶段与验收
 
-- **A0 词库审计**：已完成 2026-12-09，见 [SKILLS-ZH-AUDIT.md](SKILLS-ZH-AUDIT.md) 与 [skills-zh-sources.json](skills-zh-sources.json)。28 条里 5 条与来源逐句对应（待维护者确认后转 `verified`）、12 条是改写、11 条本机无来源；本机 92 项技能，词库覆盖约 30%。工具为 `scripts/audit-skills.mjs`。
-- **A1 来源与状态字段**：已完成 2026-12-09，版本 0.6.0。展示文本仍存 `skills-zh.json`，状态与来源存 `paper/skills-zh-sources.json`，构建时合并并校验；面板按 `verified / inferred / stale / missing` 决定详情内容。证据：`scripts/build-client.mjs`、`client-entry.mjs` 的 `skillDetails()`、`client-test.mjs` 13 项断言、`.dsh-preview/panel-{expanded,verified,min}.png`。
-- **A2 草稿生成**：已完成 2026-12-09，版本 0.7.0。`scripts/draft-zh.mjs` 列出没有中文条目的技能并保留已写文案，`scripts/apply-drafts.mjs` 把草稿提升进 `skills-zh.json`；词库从 28 条扩到 103 条，本机 92 项技能全部覆盖，新条目一律记为 `inferred`，面板显示为「未核对的中文说明」。证据：`paper/skills-zh-drafts.json`、`skills-zh.json`、`client-test.mjs`、`.dsh-preview/panel-{wide,min}.png`。
+- **A0 词库审计**：已完成 2026-12-09，见 [SKILLS-ZH-AUDIT.md](SKILLS-ZH-AUDIT.md) 与 [skills-zh-sources.json](../paper/skills-zh-sources.json)。28 条里 5 条与来源逐句对应（待维护者确认后转 `verified`）、12 条是改写、11 条本机无来源；本机 92 项技能，词库覆盖约 30%。工具为 `scripts/audit-skills.mjs`。
+- **A1 来源与状态字段**：已完成 2026-12-09，版本 0.6.0。展示文本仍存 `data/skills-zh.json`，状态与来源存 `paper/skills-zh-sources.json`，构建时合并并校验；面板按 `verified / inferred / stale / missing` 决定详情内容。证据：`scripts/build-client.mjs`、`src/client-entry.mjs` 的 `skillDetails()`、`tests/client-test.mjs` 13 项断言、`.dsh-preview/panel-{expanded,verified,min}.png`。
+- **A2 草稿生成**：已完成 2026-12-09，版本 0.7.0。`scripts/draft-zh.mjs` 列出没有中文条目的技能并保留已写文案，`scripts/apply-drafts.mjs` 把草稿提升进 `data/skills-zh.json`；词库从 28 条扩到 103 条，本机 92 项技能全部覆盖，新条目一律记为 `inferred`，面板显示为「未核对的中文说明」。证据：`paper/skills-zh-drafts.json`、`data/skills-zh.json`、`tests/client-test.mjs`、`.dsh-preview/panel-{wide,min}.png`。
 - **A3 变更检测**：检测文档变化并生成待复核草稿。完成标准：变更可追溯，用户确认前不覆盖已核对说明。
 - **A4 可选代码推断**：只对用户选定项目逐项分析。完成标准：结果明确标注推断来源，经过确认才能成为正式词条。
 
@@ -129,7 +129,7 @@ README 可能讲的是整个项目，未必覆盖单个技能的触发方式和�
 日期：2026-12-09
 目标：把现有 28 条词库条目与本机技能文档逐项对照，给出来源和核对状态。
 范围：只读本机文件；不联网，不改词库内容，不改插件代码。
-改动：新增 `scripts/audit-skills.mjs`、`paper/SKILLS-ZH-AUDIT.md`、`paper/skills-zh-sources.json`；README 补一条命令。
+改动：新增 `scripts/audit-skills.mjs`、`docs/SKILLS-ZH-AUDIT.md`、`paper/skills-zh-sources.json`；README 补一条命令。
 验证：逻辑测试（脚本 `--check` 自洽）/ 本地盘点（本机 92 项技能）/ 真实页面无涉及 / 用户试用无涉及。
 结果：通过（审计完成，词库状态待用户决定）。
 证据：`node scripts/audit-skills.mjs` 输出 `installed skills: 92`、`{ inferred: 17, missing: 11 }`；记录文件带每条的来源路径与指纹。
@@ -139,32 +139,32 @@ README 可能讲的是整个项目，未必覆盖单个技能的触发方式和�
 ### 阶段：A1 来源与状态字段
 日期：2026-12-09
 目标：让词条的可信度进入构建和展示，未核对的改写不再冒充译文。
-范围：`scripts/build-client.mjs`、`client-entry.mjs`、`client-test.mjs`、`skills-zh.json` 说明、README、CHANGELOG、`paper/`。
+范围：`scripts/build-client.mjs`、`src/client-entry.mjs`、`tests/client-test.mjs`、`data/skills-zh.json` 说明、README、CHANGELOG、`paper/`。
 改动：构建读取 `paper/skills-zh-sources.json`，校验每条词目的状态与来源后合并进 `client.js`；`skillDetails()` 按状态返回不同段落（已核对译文单独显示、改写排在原描述之后并标注、无来源显示原名与待补充）；`missing` 行不再显示中文短名。
-验证：逻辑测试（`client-test.mjs` 13 项，含词库与来源记录一致性）/ 本地渲染（headless 量过展开高度与滚动）/ 真实页面未验证 / 用户试用无涉及。
+验证：逻辑测试（`tests/client-test.mjs` 13 项，含词库与来源记录一致性）/ 本地渲染（headless 量过展开高度与滚动）/ 真实页面未验证 / 用户试用无涉及。
 结果：通过（逻辑与本地渲染），真实页面待用户核验。
-证据：`node client-test.mjs` 13 项通过；`node scripts/build-client.mjs --check` 无漂移；宽 400px 面板展开「改写」行 214px、「已核对」行 135px，240px 宽无横向溢出。
+证据：`node tests/client-test.mjs` 13 项通过；`node scripts/build-client.mjs --check` 无漂移；宽 400px 面板展开「改写」行 214px、「已核对」行 135px，240px 宽无横向溢出。
 遗留问题：真实页面里新标签的实际观感、键盘顺序未验证；A2 草稿生成、A3 变更检测未开始。
-回退方式：`skills-zh.json` 去掉状态合并逻辑即可回到 0.5.1 的展示；用户状态文件不受影响。
+回退方式：`data/skills-zh.json` 去掉状态合并逻辑即可回到 0.5.1 的展示；用户状态文件不受影响。
 
 ### 阶段：P0 保存确认与会话文案
 日期：2026-12-11
 目标：让偏好提交有明确结果，并把当前会话锁定值与同目录新会话偏好分开显示。
-范围：`store.mjs`、`route.mjs`、`client-entry.mjs`、`route-test.mjs`、`client-test.mjs`、`CHANGELOG.md`、`README.md`。
+范围：`src/store.mjs`、`src/route.mjs`、`src/client-entry.mjs`、`tests/route-test.mjs`、`tests/client-test.mjs`、`CHANGELOG.md`、`README.md`。
 改动：写入队列把失败回传给请求方，失败后恢复上一次确认值；写入成功但技能列表刷新失败时返回已保存偏好和独立警告；面板分别显示当前会话的锁定选择与目录新会话选择。
-验证：逻辑测试（`test.mjs` 17 项、`route-test.mjs` 26 项、`client-test.mjs` 13 项、`smoke.mjs` 13 项）/ 生成物检查 / 打包检查通过；真实页面与真实 Host 冷启动、并发写入仍未验证。
+验证：逻辑测试（`tests/test.mjs` 17 项、`tests/route-test.mjs` 26 项、`tests/client-test.mjs` 13 项、`tests/smoke.mjs` 13 项）/ 生成物检查 / 打包检查通过；真实页面与真实 Host 冷启动、并发写入仍未验证。
 结果：代码与回归用例通过，版本升至 0.7.1；真实页面待用户核验。
-证据：`node route-test.mjs` 新增写入失败恢复和保存后清单刷新失败用例；`node scripts/build-client.mjs --check`、`node scripts/pack-check.mjs` 通过。
+证据：`node tests/route-test.mjs` 新增写入失败恢复和保存后清单刷新失败用例；`node scripts/build-client.mjs --check`、`node scripts/pack-check.mjs` 通过。
 遗留问题：浏览器端保存中提示、重试、锁定分组和清单刷新失败提示需要在真实 DSH 页面复核；发送扩展点尚未联动等待保存。
 回退方式：`git revert` 本批提交；保留用户状态文件。必要时将档位改为 `full` 只恢复新会话目录详细度。
 
 ### 阶段：A2 草稿生成
 日期：2026-12-09
 目标：让每个本机已安装技能都有中文短名和摘要，同时不把机器写的文案当成已核对内容。
-范围：`scripts/draft-zh.mjs`、`scripts/apply-drafts.mjs`、`skills-zh.json`、`paper/skills-zh-drafts.json`、构建校验、README、CHANGELOG。
+范围：`scripts/draft-zh.mjs`、`scripts/apply-drafts.mjs`、`data/skills-zh.json`、`paper/skills-zh-drafts.json`、构建校验、README、CHANGELOG。
 改动：新增两个脚本；75 个原本没有词条的技能补上中文短名与摘要，其中 54 条附完整中文译文，21 条原文已是中文只留摘要；词库从 28 条扩到 103 条。
-验证：逻辑测试（`client-test.mjs` 13 项，含词库与来源记录一致性、覆盖数下限）/ 本地渲染（400px 与 240px 无横向溢出，行高仍 38px）/ 真实页面未验证 / 用户试用无涉及。
+验证：逻辑测试（`tests/client-test.mjs` 13 项，含词库与来源记录一致性、覆盖数下限）/ 本地渲染（400px 与 240px 无横向溢出，行高仍 38px）/ 真实页面未验证 / 用户试用无涉及。
 结果：通过（逻辑与本地渲染），真实页面待用户核验。
-证据：`node client-test.mjs` 13 项通过；`node scripts/draft-zh.mjs --check` 覆盖 92/92；`node scripts/apply-drafts.mjs --check` 无差异；`node scripts/build-client.mjs --check` 无漂移。
+证据：`node tests/client-test.mjs` 13 项通过；`node scripts/draft-zh.mjs --check` 覆盖 92/92；`node scripts/apply-drafts.mjs --check` 无差异；`node scripts/build-client.mjs --check` 无漂移。
 遗留问题：87 条仍是 `inferred`，需要人工逐条核对后才能转 `verified`；75 个新条目沿用默认分组（扩展功能），是否需要归入「底层优化」未定；真实页面观感未验证。
 回退方式：`git revert` 本次提交即回到 28 条词库；`paper/skills-zh-drafts.json` 保留了全部文案，可随时重新提升。

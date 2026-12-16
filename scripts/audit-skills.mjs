@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const recordPath = path.join(root, 'paper', 'skills-zh-sources.json')
-const dictionaryPath = path.join(root, 'skills-zh.json')
+const dictionaryPath = path.join(root, 'data/skills-zh.json')
 const check = process.argv.includes('--check')
 
 const home = process.env.USERPROFILE ?? process.env.HOME ?? ''

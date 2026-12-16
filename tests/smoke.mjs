@@ -3,7 +3,7 @@
  * wires the snapshot filter, the authenticated HTTP route, the durable store,
  * and that only catalog publication freezes a Session.
  *
- *   node smoke.mjs
+ *   node tests/smoke.mjs
  */
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -11,8 +11,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { Readable } from 'node:stream'
 
-import { apply, name } from './index.mjs'
-import { canonicalCwd } from './cwd.mjs'
+import { apply, name } from '../index.mjs'
+import { canonicalCwd } from '../src/cwd.mjs'
 
 let passed = 0
 const ok = (label) => { passed += 1; console.log('  ok  ' + label) }
@@ -75,7 +75,7 @@ const config = {
   skipSubagents: { get: () => live.skipSubagents },
 }
 
-const { createPlugin } = await import('./index.mjs')
+const { createPlugin } = await import('../index.mjs')
 createPlugin({ stateFile })(ctx, config)
 assert.equal(name, 'dsh-skill-picker')
 assert.equal(typeof registered?.handler, 'function')
@@ -168,7 +168,7 @@ const readJson = (res) => JSON.parse(res.body)
 
   // The real call site always passes input.cwd; a caller that omits it must
   // still key the preference by the Session header's directory.
-  const headerOnly = await registry.snapshot({ scope: { session: { header: { id: 's3', cwd: `${CWD}\\` } } } })
+  const headerOnly = await registry.snapshot({ scope: { session: { header: { id: 's3', cwd: CWD + path.sep } } } })
   assert.ok(headerOnly.skills.every(skill => skill.description === ''))
   const state = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
   assert.equal(state.freezes.s3.cwd, canonicalCwd(CWD))
